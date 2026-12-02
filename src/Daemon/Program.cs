@@ -1,6 +1,9 @@
 using Daemon;
+using Daemon.Config;
 
 var builder = Host.CreateApplicationBuilder(args);
+builder.AddKeyVault();
+
 builder.Services.AddWindowsService();
 builder.Services.AddHostedService<WorkerBackgroundService>();
 
