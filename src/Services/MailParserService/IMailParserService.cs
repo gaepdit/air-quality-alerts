@@ -1,0 +1,26 @@
+﻿namespace Services.MailParserService;
+
+public interface IMailParserService
+{
+    public string ParseMail(string mail);
+}
+
+public class MailParserService : IMailParserService
+{
+    public string ParseMail(string mail)
+    {
+        return """
+               Subject: Air Quality Monitor Alert
+
+               Location: Cumming
+               County: Forsyth
+               Monitor ID: GA-001
+               Pollutant: Ozone
+               AQI: 125
+               Concentration: 0.085
+               Unit: ppm
+               Alert Level: Orange
+               Monitoring Date: December 9, 2026, 2:00 PM -05:00
+               """;
+    }
+}
