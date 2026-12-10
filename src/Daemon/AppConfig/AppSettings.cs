@@ -1,4 +1,5 @@
 using Azure.Identity;
+using Services.MailRetrievalService;
 using System.Reflection;
 
 namespace Daemon.AppConfig;
@@ -12,16 +13,22 @@ internal static class AppSettings
     /// </summary>
     public static int? EmailCheckFrequency { get; private set; }
 
+    // Settings for MailRetrievalService
+    public static MailRetrievalConfig MailRetrievalConfig { get; } = new();
+    public static GraphAppConfig GraphAppConfig { get; } = new();
+
     public static void LoadAppSettings(this IHostApplicationBuilder builder)
     {
         // Set default timeout for regular expressions.
         // https://learn.microsoft.com/en-us/dotnet/standard/base-types/best-practices#use-time-out-values
         AppDomain.CurrentDomain.SetData("REGEX_DEFAULT_MATCH_TIMEOUT", TimeSpan.FromMilliseconds(100));
 
-        Version = GetVersion();
         builder.AddKeyVault();
-        EmailCheckFrequency = builder.Configuration.GetValue<int?>(nameof(EmailCheckFrequency)) ??
-                              throw new InvalidOperationException("Email frequency not configured");
+
+        Version = GetVersion();
+        EmailCheckFrequency = builder.Configuration.GetValue<int?>(nameof(EmailCheckFrequency));
+        builder.Configuration.GetSection(nameof(MailRetrievalConfig)).Bind(MailRetrievalConfig);
+        builder.Configuration.GetSection(nameof(GraphAppConfig)).Bind(GraphAppConfig);
     }
 
     private static string GetVersion()
