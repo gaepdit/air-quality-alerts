@@ -1,0 +1,51 @@
+﻿@page
+@model TemplateTestModel
+@{
+    ViewData["Title"] = "Email Template Test";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<form method="post">
+
+    <div class="mb-3">
+        <label asp-for="EmailContent" class="form-label">
+            Sample Email
+        </label>
+
+        <textarea asp-for="EmailContent"
+                  class="form-control"
+                  rows="10"
+                  placeholder="Paste sample email here...">
+        </textarea>
+
+        <span asp-validation-for="EmailContent"
+              class="invalid-feedback"></span>
+    </div>
+
+    <div class="mb-3">
+        <button type="submit" class="btn btn-primary me-2">
+            Test Email Parser
+        </button>
+
+        <a asp-page="/TemplateTest" class="btn btn-secondary">
+            Clear
+        </a>
+    </div>
+
+    @if (Model.ParsedResult != null)
+    {
+        <div class="mb-3">
+            <label asp-for="ParsedResult" class="form-label">
+                Sample Output
+            </label>
+
+            <textarea asp-for="ParsedResult"
+                      class="form-control"
+                      rows="10"
+                      readonly>
+            </textarea>
+        </div>
+    }
+
+</form>

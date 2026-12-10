@@ -1,3 +1,4 @@
+using Services;
 using WebApp.AppConfig;
 using ZLogger;
 
@@ -13,6 +14,9 @@ builder.Services.AddDataProtection();
 // Configure authentication and authorization
 builder.ConfigureAuthentication();
 builder.Services.AddAuthorization();
+
+// Register services
+builder.Services.RegisterServices();
 
 // Configure the UI
 builder.Services.AddRazorPages();
