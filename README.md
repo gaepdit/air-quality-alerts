@@ -15,6 +15,14 @@ statewide to provide a better understanding of real-time air quality.
 
 ![Repobeats analytics image](https://repobeats.axiom.co/api/embed/c81151b9faabd47046c88434ab30890a34d12505.svg)
 
+## Workflow
+
+1. On a timed schedule, retrieve new mails and queue each for processing. (`MailRetrievalService`)
+1. Parse each email and translate to a public message. (`MailParserService`)
+1. Deliver the message using a subscription service. (`MessageDeliveryService`)
+1. Log and save the original email, parser results, generated public message, and delivery status. (`RepositoryService`)
+1. Notify admin users of failures. (`NotificationService`)
+
 ## Solution organization
 
 The solution contains the following projects along with their corresponding unit test projects.

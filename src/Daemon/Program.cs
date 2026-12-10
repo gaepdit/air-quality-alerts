@@ -1,6 +1,7 @@
-using Daemon;
 using Daemon.AppConfig;
-using Daemon.TaskQueue;
+using Daemon.HostedServices;
+using Services.MailRetrievalService;
+using Services.TaskQueue;
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -11,6 +12,8 @@ builder.Services.AddWindowsService(opts => opts.ServiceName = "Air Quality Alert
 // Register services
 builder.Services.AddHostedService<WorkerBackgroundService>();
 builder.Services.AddHostedService<QueueBackgroundService>();
+
+builder.Services.AddSingleton<IMailRetrievalService, MailRetrievalService>();
 builder.Services.AddSingleton<IBackgroundTaskQueue>(_ =>
 {
     var queueCapacity = builder.Configuration.GetValue<int?>("QueueCapacity") ?? 100;

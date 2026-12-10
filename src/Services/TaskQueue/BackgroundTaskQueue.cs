@@ -1,10 +1,10 @@
 ﻿using System.Threading.Channels;
 
-namespace Daemon.TaskQueue;
+namespace Services.TaskQueue;
 
 public interface IBackgroundTaskQueue
 {
-    ValueTask QueueBackgroundWorkItemAsync(Func<CancellationToken, ValueTask> workItem);
+    ValueTask QueueWorkItemAsync(Func<CancellationToken, ValueTask> workItem);
     ValueTask<Func<CancellationToken, ValueTask>> DequeueAsync(CancellationToken cancellationToken);
 }
 
@@ -18,7 +18,7 @@ public sealed class BackgroundTaskQueue : IBackgroundTaskQueue
         _queue = Channel.CreateBounded<Func<CancellationToken, ValueTask>>(options);
     }
 
-    public async ValueTask QueueBackgroundWorkItemAsync(Func<CancellationToken, ValueTask> workItem)
+    public async ValueTask QueueWorkItemAsync(Func<CancellationToken, ValueTask> workItem)
     {
         ArgumentNullException.ThrowIfNull(workItem);
         await _queue.Writer.WriteAsync(workItem);

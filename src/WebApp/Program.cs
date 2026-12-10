@@ -1,11 +1,7 @@
-using Services;
 using WebApp.AppConfig;
-using ZLogger;
+using WebApp.Platform;
 
 var builder = WebApplication.CreateBuilder(args);
-
-// Configure logging
-builder.Logging.ClearProviders().AddZLoggerConsole(options => options.UseJsonFormatter());
 
 // Configure basic settings
 builder.LoadAppSettings().AddHttpSecurity();

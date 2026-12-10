@@ -1,16 +1,12 @@
 using Azure.Identity;
+using Services.MailRetrievalService;
 using System.Reflection;
 
 namespace Daemon.AppConfig;
 
 internal static class AppSettings
 {
-    public static string? Version { get; private set; }
-
-    /// <summary>
-    /// The frequency to check for new air quality monitor emails in minutes.
-    /// </summary>
-    public static int? EmailCheckFrequency { get; private set; }
+    public static string? Version { get; } = GetVersion();
 
     public static void LoadAppSettings(this IHostApplicationBuilder builder)
     {
@@ -18,10 +14,8 @@ internal static class AppSettings
         // https://learn.microsoft.com/en-us/dotnet/standard/base-types/best-practices#use-time-out-values
         AppDomain.CurrentDomain.SetData("REGEX_DEFAULT_MATCH_TIMEOUT", TimeSpan.FromMilliseconds(100));
 
-        Version = GetVersion();
         builder.AddKeyVault();
-        EmailCheckFrequency = builder.Configuration.GetValue<int?>(nameof(EmailCheckFrequency)) ??
-                              throw new InvalidOperationException("Email frequency not configured");
+        builder.Services.AddOptions<GraphMailConfig>().Bind(builder.Configuration.GetSection(nameof(GraphMailConfig)));
     }
 
     private static string GetVersion()
