@@ -1,54 +1,70 @@
-using Daemon.AppConfig;
 using Daemon.TaskQueue;
+using JetBrains.Annotations;
+using Microsoft.Extensions.Options;
+using Services.MailRetrievalService;
+using Services.Models;
 
 namespace Daemon;
 
-public class WorkerBackgroundService(IBackgroundTaskQueue taskQueue, ILogger<WorkerBackgroundService> logger)
+[UsedImplicitly]
+public class WorkerBackgroundService(
+    IBackgroundTaskQueue taskQueue,
+    IMailRetrievalService mailRetrievalService,
+    IOptions<GraphMailConfig> graphMailOptions,
+    ILogger<WorkerBackgroundService> logger)
     : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var interval = AppSettings.EmailCheckFrequency!.Value;
+        if (logger.IsEnabled(LogLevel.Information))
+            logger.LogInformation($"{nameof(WorkerBackgroundService)} is starting.");
+
+        var interval = graphMailOptions.Value.EmailCheckFrequency ?? 10;
 
         while (!stoppingToken.IsCancellationRequested)
         {
-            if (logger.IsEnabled(LogLevel.Information))
-                logger.LogInformation("Worker running at: {Time}", DateTimeOffset.Now);
-
-            // TODO: Replace with method that checks the mailbox and queues each email as
-            //       an Email Processing Task.
-            await taskQueue.QueueBackgroundWorkItemAsync(BuildTestWorkItemAsync);
-
+            await CheckEmailAsync(stoppingToken);
             await Task.Delay(TimeSpan.FromMinutes(interval), stoppingToken);
         }
     }
 
     public override async Task StopAsync(CancellationToken cancellationToken)
     {
-        logger.LogInformation($"{nameof(WorkerBackgroundService)} is stopping.");
+        if (logger.IsEnabled(LogLevel.Information))
+            logger.LogInformation($"{nameof(WorkerBackgroundService)} is stopping.");
+
         await base.StopAsync(cancellationToken);
     }
 
-
-    private async ValueTask BuildTestWorkItemAsync(CancellationToken token)
+    private async Task CheckEmailAsync(CancellationToken stoppingToken)
     {
-        // Simulate a 5-second tasks to complete for each enqueued work item
-
-        var guid = Guid.NewGuid();
-
         if (logger.IsEnabled(LogLevel.Information))
-            logger.LogInformation("Queued work item {Guid} is starting.", guid);
+            logger.LogInformation("Checking email at {Time}", DateTimeOffset.Now);
 
+        foreach (var message in await mailRetrievalService.ReadMessagesAsync(stoppingToken))
+        {
+            await taskQueue.QueueBackgroundWorkItemAsync(ctx => HandleMessageAsync(message, ctx));
+
+            if (logger.IsEnabled(LogLevel.Information))
+                logger.LogInformation("Queued {Id} at {Time}", message.InternetMessageId, DateTimeOffset.Now);
+        }
+    }
+
+    private async ValueTask HandleMessageAsync(MailMessage mailMessage, CancellationToken token)
+    {
         try
         {
-            await Task.Delay(TimeSpan.FromSeconds(15), token);
+            // TODO: Parse and send the outgoing message here.
+
+            // Simulate a 5-second task (TODO: Remove this)
+            await Task.Delay(TimeSpan.FromSeconds(5), token);
+
+            if (logger.IsEnabled(LogLevel.Information))
+                logger.LogInformation("Processed {Id} at {Time}", mailMessage.InternetMessageId, DateTimeOffset.Now);
         }
         catch (OperationCanceledException)
         {
             // Prevent throwing if the Delay is canceled
         }
-
-        if (logger.IsEnabled(LogLevel.Information))
-            logger.LogInformation("Queued work item {Guid} is complete.", guid);
     }
 }

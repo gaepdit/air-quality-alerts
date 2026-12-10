@@ -13,9 +13,7 @@ builder.Services.AddWindowsService(opts => opts.ServiceName = "Air Quality Alert
 builder.Services.AddHostedService<WorkerBackgroundService>();
 builder.Services.AddHostedService<QueueBackgroundService>();
 
-builder.Services.AddScoped<IMailRetrievalService>(_ =>
-    new MailRetrievalService(AppSettings.MailRetrievalConfig, AppSettings.GraphAppConfig));
-
+builder.Services.AddSingleton<IMailRetrievalService, MailRetrievalService>();
 builder.Services.AddSingleton<IBackgroundTaskQueue>(_ =>
 {
     var queueCapacity = builder.Configuration.GetValue<int?>("QueueCapacity") ?? 100;

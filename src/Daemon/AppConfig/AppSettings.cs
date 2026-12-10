@@ -6,16 +6,7 @@ namespace Daemon.AppConfig;
 
 internal static class AppSettings
 {
-    public static string? Version { get; private set; }
-
-    /// <summary>
-    /// The frequency to check for new air quality monitor emails in minutes.
-    /// </summary>
-    public static int? EmailCheckFrequency { get; private set; }
-
-    // Settings for MailRetrievalService
-    public static MailRetrievalConfig MailRetrievalConfig { get; } = new();
-    public static GraphAppConfig GraphAppConfig { get; } = new();
+    public static string? Version { get; } = GetVersion();
 
     public static void LoadAppSettings(this IHostApplicationBuilder builder)
     {
@@ -24,11 +15,7 @@ internal static class AppSettings
         AppDomain.CurrentDomain.SetData("REGEX_DEFAULT_MATCH_TIMEOUT", TimeSpan.FromMilliseconds(100));
 
         builder.AddKeyVault();
-
-        Version = GetVersion();
-        EmailCheckFrequency = builder.Configuration.GetValue<int?>(nameof(EmailCheckFrequency));
-        builder.Configuration.GetSection(nameof(MailRetrievalConfig)).Bind(MailRetrievalConfig);
-        builder.Configuration.GetSection(nameof(GraphAppConfig)).Bind(GraphAppConfig);
+        builder.Services.AddOptions<GraphMailConfig>().Bind(builder.Configuration.GetSection(nameof(GraphMailConfig)));
     }
 
     private static string GetVersion()

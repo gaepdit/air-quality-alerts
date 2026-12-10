@@ -1,46 +1,58 @@
 ﻿using Azure.Identity;
 using JetBrains.Annotations;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Microsoft.Graph;
 using Microsoft.Graph.Models;
 using Microsoft.Kiota.Abstractions;
-using Message = Services.Models.Message;
+using Services.Models;
 
 namespace Services.MailRetrievalService;
 
 public interface IMailRetrievalService
 {
-    public Task<IReadOnlyCollection<Message>> ReadMessages(CancellationToken token);
+    public Task<IReadOnlyCollection<MailMessage>> ReadMessagesAsync(CancellationToken token);
 }
 
-public class MailRetrievalService(MailRetrievalConfig mail, GraphAppConfig graph) : IMailRetrievalService
+[UsedImplicitly]
+public class MailRetrievalService(IOptions<GraphMailConfig> graphMailOptions, ILogger<MailRetrievalService> logger)
+    : IMailRetrievalService
 {
-    public async Task<IReadOnlyCollection<Message>> ReadMessages(CancellationToken token)
+    private readonly GraphMailConfig _graph = graphMailOptions.Value;
+
+    public async Task<IReadOnlyCollection<MailMessage>> ReadMessagesAsync(CancellationToken token)
     {
         // Retrieve messages from mailbox
-        var credential = new ClientSecretCredential(graph.TenantId, graph.ClientId, graph.ClientSecret);
-        var client = new GraphServiceClient(credential);
-        var messages = await client.Users[mail.Mailbox].Messages.GetAsync(conf =>
+        var credential = new ClientSecretCredential(_graph.TenantId, _graph.ClientId, _graph.ClientSecret);
+        var graphClient = new GraphServiceClient(credential);
+        var messages = await graphClient.Users[_graph.MailboxId].MailFolders["Inbox"].Messages.GetAsync(conf =>
         {
-            conf.QueryParameters.Top = 999;
+            conf.QueryParameters.Top = 50;
             conf.QueryParameters.Select = ["from", "subject", "body", "sentDateTime", "internetMessageId"];
-            conf.QueryParameters.Filter = $"sentDateTime ge {mail.CutoffDate!.Value.ToString("o")}";
+            conf.QueryParameters.Filter =
+                $"sentDateTime ge {DateTime.Now.AddMinutes(-_graph.EmailCheckFrequency ?? 10 * 2):o}";
             AddRequestHeaders(conf.Headers);
         }, token);
 
-        if (messages == null) return [];
+        if (messages?.Value == null) return [];
+
+        var result = new List<MailMessage>();
 
         // Iterate over paged messages and add each to list
-        var result = new List<Message>();
-        var pageIterator = PageIterator<Message, MessageCollectionResponse>
-            .CreatePageIterator(client, messages, MessageCallback, RequestConfigurator);
+        var pageIterator = PageIterator<Message?, MessageCollectionResponse>
+            .CreatePageIterator(graphClient, messages, MessageCallback, RequestConfigurator);
         await pageIterator.IterateAsync(token);
+
         return result;
 
-        // Callback executed for each item in the collection
-        bool MessageCallback(Message msg)
+        bool MessageCallback(Message? msg)
         {
-            result.Add(msg);
-            Console.WriteLine(msg.Subject);
+            if (msg == null) return true;
+
+            if (logger.IsEnabled(LogLevel.Information))
+                logger.LogInformation("Received {InternetMessageId}: {Subject}", msg.InternetMessageId, msg.Subject);
+
+            result.Add(new MailMessage(msg));
             return true;
         }
 
@@ -62,16 +74,11 @@ public class MailRetrievalService(MailRetrievalConfig mail, GraphAppConfig graph
 }
 
 [UsedImplicitly(ImplicitUseTargetFlags.Members)]
-public record MailRetrievalConfig
+public record GraphMailConfig
 {
-    public string? Mailbox { get; init; }
-    public DateOnly? CutoffDate { get; init; }
-}
-
-[UsedImplicitly(ImplicitUseTargetFlags.Members)]
-public record GraphAppConfig
-{
-    public string? TenantId { get; init; }
-    public string? ClientId { get; init; }
-    public string? ClientSecret { get; init; }
+    public string? TenantId { get; set; }
+    public string? ClientId { get; set; }
+    public string? ClientSecret { get; set; }
+    public string? MailboxId { get; set; }
+    public int? EmailCheckFrequency { get; set; }
 }
