@@ -9,14 +9,12 @@ namespace Services.MailRetrievalService;
 
 public interface IMailRetrievalService
 {
-    public Task<IReadOnlyCollection<Message>> ReadMessages(MailRetrievalConfig mail, GraphAppConfig graph,
-        CancellationToken token);
+    public Task<IReadOnlyCollection<Message>> ReadMessages(CancellationToken token);
 }
 
-public class MailRetrievalService : IMailRetrievalService
+public class MailRetrievalService(MailRetrievalConfig mail, GraphAppConfig graph) : IMailRetrievalService
 {
-    public async Task<IReadOnlyCollection<Message>> ReadMessages(MailRetrievalConfig mail, GraphAppConfig graph,
-        CancellationToken token)
+    public async Task<IReadOnlyCollection<Message>> ReadMessages(CancellationToken token)
     {
         // Retrieve messages from mailbox
         var credential = new ClientSecretCredential(graph.TenantId, graph.ClientId, graph.ClientSecret);
@@ -47,17 +45,18 @@ public class MailRetrievalService : IMailRetrievalService
         }
 
         // Used to configure subsequent page requests
-        RequestInformation RequestConfigurator(RequestInformation req)
+        static RequestInformation RequestConfigurator(RequestInformation req)
         {
             // Re-add the header to subsequent requests
             AddRequestHeaders(req.Headers);
             return req;
         }
 
-        void AddRequestHeaders(RequestHeaders headers)
+        static void AddRequestHeaders(RequestHeaders headers)
         {
-            headers.Add("Prefer", "IdType=\"ImmutableId\"");
-            headers.Add("Prefer", "outlook.body-content-type=\"text\"");
+            headers.Add("Prefer", """
+                                  IdType="ImmutableId", outlook.body-content-type="text"
+                                  """);
         }
     }
 }
