@@ -1,11 +1,10 @@
 ﻿@page
-@model WebApp.Pages.ParserTestModel
-
+@model TemplateTestModel
 @{
-    ViewData["Title"] = "Parser Test";
+    ViewData["Title"] = "Email Template Test";
 }
 
-<h1>Parser Test</h1>
+<h1>@ViewData["Title"]</h1>
 
 <form method="post">
 
@@ -21,15 +20,15 @@
         </textarea>
 
         <span asp-validation-for="EmailContent"
-              class="text-danger"></span>
+              class="invalid-feedback"></span>
     </div>
 
     <div class="mb-3">
-        <button type="submit" class="btn btn-primary">
-            Test Parser
+        <button type="submit" class="btn btn-primary me-2">
+            Test Email Parser
         </button>
 
-        <a asp-page="/ParserTest" class="btn btn-secondary">
+        <a asp-page="/TemplateTest" class="btn btn-secondary">
             Clear
         </a>
     </div>
@@ -38,7 +37,7 @@
     {
         <div class="mb-3">
             <label asp-for="ParsedResult" class="form-label">
-                Parsed Output
+                Sample Output
             </label>
 
             <textarea asp-for="ParsedResult"

@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace WebApp.Pages;
 
-public class ParserTestModel : PageModel
+public class TemplateTestModel : PageModel
 {
     [BindProperty]
     [Required(ErrorMessage = "Please enter a sample email.")]
