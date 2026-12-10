@@ -2,7 +2,7 @@ using JetBrains.Annotations;
 using Microsoft.Extensions.Options;
 using Services.MailRetrievalService;
 
-namespace Daemon;
+namespace Daemon.HostedServices;
 
 [UsedImplicitly]
 public class WorkerBackgroundService(

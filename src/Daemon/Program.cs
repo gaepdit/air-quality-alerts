@@ -1,5 +1,5 @@
-using Daemon;
 using Daemon.AppConfig;
+using Daemon.HostedServices;
 using Services.MailRetrievalService;
 using Services.TaskQueue;
 
