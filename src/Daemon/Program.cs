@@ -1,7 +1,7 @@
 using Daemon;
 using Daemon.AppConfig;
-using Daemon.TaskQueue;
 using Services.MailRetrievalService;
+using Services.TaskQueue;
 
 var builder = Host.CreateApplicationBuilder(args);
 

@@ -1,4 +1,7 @@
-﻿namespace Daemon.TaskQueue;
+﻿using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+
+namespace Services.TaskQueue;
 
 public sealed class QueueBackgroundService(IBackgroundTaskQueue taskQueue, ILogger<QueueBackgroundService> logger)
     : BackgroundService
