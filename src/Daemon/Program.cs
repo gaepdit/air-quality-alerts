@@ -11,6 +11,7 @@ var builder = Host.CreateApplicationBuilder(args);
 // Configure basic settings
 builder.LoadAppSettings();
 builder.Services.AddWindowsService(opts => opts.ServiceName = "Air Quality Alerts Notification Service");
+builder.Services.ConfigureHttpClient();
 
 // Register services
 builder.Services.AddHostedService<WorkerBackgroundService>();

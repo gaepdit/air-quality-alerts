@@ -25,7 +25,7 @@ public class MailProcessorService(
             // TODO: Check if outgoing message has already been sent for this alert (Repository)
 
             var outgoingMessage = parserService.ParseMail(alertMessage.Body);
-            var result = await deliveryService.DeliverMessageAsync(outgoingMessage, token);
+            var result = await deliveryService.DeliverMessageAsync(outgoingMessage, token).ConfigureAwait(false);
 
             // TODO: Handle result errors and notify admins (NotificationService)
             //      Maybe retry?

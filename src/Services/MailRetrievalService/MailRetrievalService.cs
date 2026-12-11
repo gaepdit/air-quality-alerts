@@ -23,7 +23,7 @@ public class MailRetrievalService(
     ILogger<MailRetrievalService> logger)
     : IMailRetrievalService
 {
-    private readonly GraphMailConfig _graph = graphMailOptions.Value;
+    private readonly GraphMailConfig _config = graphMailOptions.Value;
     private const string PreferHeader = "IdType=\"ImmutableId\", outlook.body-content-type=\"text\"";
 
     public async Task ReadAndQueueMessagesAsync(CancellationToken token)
@@ -32,23 +32,23 @@ public class MailRetrievalService(
             logger.LogInformation("Checking email at {Time}", DateTimeOffset.Now);
 
         // Retrieve messages from mailbox
-        var credential = new ClientSecretCredential(_graph.TenantId, _graph.ClientId, _graph.ClientSecret);
+        var credential = new ClientSecretCredential(_config.TenantId, _config.ClientId, _config.ClientSecret);
         var graphClient = new GraphServiceClient(credential);
-        var messages = await graphClient.Users[_graph.MailboxId].MailFolders["Inbox"].Messages.GetAsync(req =>
+        var messages = await graphClient.Users[_config.MailboxId].MailFolders["Inbox"].Messages.GetAsync(req =>
         {
             req.QueryParameters.Top = 50;
             req.QueryParameters.Select = ["from", "subject", "body", "sentDateTime", "internetMessageId"];
             req.QueryParameters.Filter =
-                $"sentDateTime ge {DateTime.Now.AddMinutes(-_graph.EmailCheckFrequency ?? 10 * 2):o}";
+                $"sentDateTime ge {DateTime.Now.AddMinutes(-(_config.EmailCheckFrequency ?? 10L * 2L)):o}";
             AddHeader(req.Headers);
-        }, token);
+        }, token).ConfigureAwait(false);
 
         if (messages?.Value == null) return;
 
         // Iterate over paged messages and queue each for processing
         var pageIterator = PageIterator<Message, MessageCollectionResponse>
             .CreatePageIterator(graphClient, messages, MessageCallback, RequestConfigurator);
-        await pageIterator.IterateAsync(token);
+        await pageIterator.IterateAsync(token).ConfigureAwait(false);
 
         return;
 
@@ -56,7 +56,8 @@ public class MailRetrievalService(
         {
             if (message == null) return true;
 
-            await taskQueue.QueueWorkItemAsync(ct => processorService.HandleAlertAsync(new AlertMessage(message), ct));
+            await taskQueue.QueueWorkItemAsync(ct => processorService.HandleAlertAsync(new AlertMessage(message), ct))
+                .ConfigureAwait(false);
 
             if (logger.IsEnabled(LogLevel.Information))
                 logger.LogInformation("Queued {InternetMessageId}: {Subject}", message.InternetMessageId,
@@ -83,5 +84,5 @@ public record GraphMailConfig
     public string? ClientId { get; set; }
     public string? ClientSecret { get; set; }
     public string? MailboxId { get; set; }
-    public int? EmailCheckFrequency { get; set; }
+    public long? EmailCheckFrequency { get; set; }
 }

@@ -16,8 +16,7 @@ internal static class AppSettings
         AppDomain.CurrentDomain.SetData("REGEX_DEFAULT_MATCH_TIMEOUT", TimeSpan.FromMilliseconds(100));
 
         builder.AddKeyVault();
-        builder.Services.AddOptions<GraphMailConfig>()
-            .Bind(builder.Configuration.GetSection(nameof(GraphMailConfig)));
+        builder.Services.AddOptions<GraphMailConfig>().Bind(builder.Configuration.GetSection(nameof(GraphMailConfig)));
         builder.Services.AddOptions<GovDeliveryConfig>()
             .Bind(builder.Configuration.GetSection(nameof(GovDeliveryConfig)));
     }

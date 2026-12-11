@@ -27,6 +27,7 @@ public class MailParserService : IMailParserService
                    Monitoring Date: December 9, 2026, 2:00 PM -05:00
                    """,
             Topics = ["Topic1", "Topic2"],
+            AsDraft = true,
         };
     }
 }
