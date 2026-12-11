@@ -5,7 +5,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.Graph;
 using Microsoft.Graph.Models;
 using Microsoft.Kiota.Abstractions;
-using Services.MailParserService;
+using Services.MailProcessorService;
 using Services.TaskQueue;
 
 namespace Services.MailRetrievalService;
@@ -19,6 +19,7 @@ public interface IMailRetrievalService
 public class MailRetrievalService(
     IBackgroundTaskQueue taskQueue,
     IOptions<GraphMailConfig> graphMailOptions,
+    IMailProcessorService processorService,
     ILogger<MailRetrievalService> logger)
     : IMailRetrievalService
 {
@@ -55,7 +56,7 @@ public class MailRetrievalService(
         {
             if (message == null) return true;
 
-            await taskQueue.QueueWorkItemAsync(ctx => HandleMessageAsync(new AlertMessage(message), ctx));
+            await taskQueue.QueueWorkItemAsync(ct => processorService.HandleAlertAsync(new AlertMessage(message), ct));
 
             if (logger.IsEnabled(LogLevel.Information))
                 logger.LogInformation("Queued {InternetMessageId}: {Subject}", message.InternetMessageId,
@@ -72,23 +73,6 @@ public class MailRetrievalService(
         }
 
         static void AddHeader(RequestHeaders headers) => headers.Add("Prefer", PreferHeader);
-    }
-
-    private async ValueTask HandleMessageAsync(AlertMessage alertMessage, CancellationToken token)
-    {
-        try
-        {
-            // TODO: Parse and send the outgoing message here.
-            //       For now, simulate a 5-second task (remove this later).
-            await Task.Delay(TimeSpan.FromSeconds(5), token);
-
-            if (logger.IsEnabled(LogLevel.Information))
-                logger.LogInformation("Processed {Id} at {Time}", alertMessage.InternetMessageId, DateTimeOffset.Now);
-        }
-        catch (OperationCanceledException)
-        {
-            // Prevent throwing if the Delay is canceled
-        }
     }
 }
 
