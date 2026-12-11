@@ -10,6 +10,12 @@ html {
     }
 }
 
+/* Text utilities */
+
+.preserve-whitespace {
+    white-space: pre-wrap;
+}
+
 /* Theme colors 
 -------------------------------------------------- */
 .text-bg-brand {
@@ -137,4 +143,30 @@ html {
     --callout-color: var(--bs-danger-text-emphasis);
     --callout-bg: var(--bs-danger-bg-subtle);
     --callout-border: var(--bs-danger-border-subtle);
+}
+
+/* Accommodate longer terms in definition lists
+-------------------------------------------------- */
+@media (min-width: 576px) {
+    dt[class*='col-sm-'],
+    dd[class*='col-sm-'] {
+        margin-bottom: 1rem;
+        line-height: 1.2;
+    }
+}
+
+dl[class*="row-cols-"] dt,
+dl[class*="row-cols-"] dd {
+    margin-bottom: 1rem;
+    line-height: 1.2;
+}
+
+dd {
+    margin-bottom: 1rem;
+}
+
+dt {
+    text-indent: -0.5rem;
+    position: relative;
+    left: 0.5rem;
 }

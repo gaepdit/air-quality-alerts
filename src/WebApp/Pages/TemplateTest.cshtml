@@ -9,42 +9,35 @@
 <form method="post">
 
     <div class="mb-3">
-        <label asp-for="EmailContent" class="form-label">
-            Sample Email
-        </label>
-
-        <textarea asp-for="EmailContent"
-                  class="form-control"
-                  rows="10"
-                  placeholder="Paste sample email here...">
-        </textarea>
-
-        <span asp-validation-for="EmailContent"
-              class="invalid-feedback"></span>
+        <label asp-for="EmailContent" class="form-label">Sample Input</label>
+        <textarea asp-for="EmailContent" class="form-control" rows="5" placeholder="Paste sample email here..."></textarea>
+        <span asp-validation-for="EmailContent" class="invalid-feedback"></span>
     </div>
 
-    <div class="mb-3">
-        <button type="submit" class="btn btn-primary me-2">
-            Test Email Parser
-        </button>
-
-        <a asp-page="/TemplateTest" class="btn btn-secondary">
-            Clear
-        </a>
+    <div>
+        <button type="submit" class="btn btn-primary me-2">Test Email Parser</button>
+        <a asp-page="/TemplateTest" class="btn btn-secondary">Clear</a>
     </div>
 
     @if (Model.ParsedResult != null)
     {
-        <div class="mb-3">
-            <label asp-for="ParsedResult" class="form-label">
-                Sample Output
-            </label>
+        <div class="mt-4">
+            <h2 asp-for="ParsedResult" class="form-label">Sample Output</h2>
 
-            <textarea asp-for="ParsedResult"
-                      class="form-control"
-                      rows="10"
-                      readonly>
-            </textarea>
+            <dl class="row">
+                <dt class="col-sm-3 col-lg-2">Template Header</dt>
+                <dd class="col-sm-9 col-lg-10">@Model.ParsedResult.TemplateHeader</dd>
+                <dt class="col-sm-3 col-lg-2">Subject</dt>
+                <dd class="col-sm-9 col-lg-10">@Model.ParsedResult.Subject</dd>
+                <dt class="col-sm-3 col-lg-2 mb-2 mb-sm-0">Topics</dt>
+                <dd class="col-sm-9 col-lg-10">@Html.DisplayFor(_ => Model.ParsedResult.Topics, "TopicLabels")</dd>
+                <dt class="mb-2">Message</dt>
+                <dd>
+                    <div class="p-3 border rounded-1 bg-light-subtle">
+                        <div class="preserve-whitespace">@Model.ParsedResult.Body</div>
+                    </div>
+                </dd>
+            </dl>
         </div>
     }
 

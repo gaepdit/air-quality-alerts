@@ -5,14 +5,14 @@ using Microsoft.Extensions.Options;
 using Microsoft.Graph;
 using Microsoft.Graph.Models;
 using Microsoft.Kiota.Abstractions;
-using Services.Models;
+using Services.MailParserService;
 using Services.TaskQueue;
 
 namespace Services.MailRetrievalService;
 
 public interface IMailRetrievalService
 {
-    public Task ReadAndQueueMessagesAsync(CancellationToken token);
+    Task ReadAndQueueMessagesAsync(CancellationToken token);
 }
 
 [UsedImplicitly]
@@ -55,7 +55,7 @@ public class MailRetrievalService(
         {
             if (message == null) return true;
 
-            await taskQueue.QueueWorkItemAsync(ctx => HandleMessageAsync(new MailMessage(message), ctx));
+            await taskQueue.QueueWorkItemAsync(ctx => HandleMessageAsync(new AlertMessage(message), ctx));
 
             if (logger.IsEnabled(LogLevel.Information))
                 logger.LogInformation("Queued {InternetMessageId}: {Subject}", message.InternetMessageId,
@@ -74,17 +74,16 @@ public class MailRetrievalService(
         static void AddHeader(RequestHeaders headers) => headers.Add("Prefer", PreferHeader);
     }
 
-    private async ValueTask HandleMessageAsync(MailMessage mailMessage, CancellationToken token)
+    private async ValueTask HandleMessageAsync(AlertMessage alertMessage, CancellationToken token)
     {
         try
         {
             // TODO: Parse and send the outgoing message here.
-
-            // Simulate a 5-second task (TODO: Remove this)
+            //       For now, simulate a 5-second task (remove this later).
             await Task.Delay(TimeSpan.FromSeconds(5), token);
 
             if (logger.IsEnabled(LogLevel.Information))
-                logger.LogInformation("Processed {Id} at {Time}", mailMessage.InternetMessageId, DateTimeOffset.Now);
+                logger.LogInformation("Processed {Id} at {Time}", alertMessage.InternetMessageId, DateTimeOffset.Now);
         }
         catch (OperationCanceledException)
         {

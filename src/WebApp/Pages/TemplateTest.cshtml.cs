@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Services.MailParserService;
+using Services.MessageDeliveryService;
 using System.ComponentModel.DataAnnotations;
 
 namespace WebApp.Pages;
@@ -11,7 +12,7 @@ public class TemplateTestModel : PageModel
     [Required(ErrorMessage = "Please enter a sample email.")]
     public string EmailContent { get; set; } = string.Empty;
 
-    public string? ParsedResult { get; private set; }
+    public OutgoingMessage? ParsedResult { get; private set; }
 
     public IActionResult OnPost([FromServices] IMailParserService parserService)
     {
