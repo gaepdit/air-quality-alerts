@@ -6,7 +6,7 @@ namespace Services.MessageDeliveryService;
 
 public interface IMessageDeliveryService
 {
-    Task<MessageDeliveryResponse> DeliverMessageAsync(OutgoingMessage message, CancellationToken token);
+    Task<MessageDeliveryResult> DeliverMessageAsync(OutgoingMessage message, CancellationToken token);
 }
 
 public class MessageDeliveryService(IHttpClientFactory http, ILogger<MessageDeliveryService> logger)
@@ -16,7 +16,7 @@ public class MessageDeliveryService(IHttpClientFactory http, ILogger<MessageDeli
     private const string SendEndpoint = "bulletins/send_now";
     private const string DraftEndpoint = "bulletins.xml";
 
-    public async Task<MessageDeliveryResponse> DeliverMessageAsync(OutgoingMessage message, CancellationToken token)
+    public async Task<MessageDeliveryResult> DeliverMessageAsync(OutgoingMessage message, CancellationToken token)
     {
         var client = http.CreateClient(MessageDeliveryHttpClient);
         var endpoint = message.AsDraft ? DraftEndpoint : SendEndpoint;
@@ -27,30 +27,32 @@ public class MessageDeliveryService(IHttpClientFactory http, ILogger<MessageDeli
         try
         {
             response.EnsureSuccessStatusCode();
+            var resultContent = await response.Content.ReadAsStringAsync(token).ConfigureAwait(false);
+            return ReadDeliveryResponse(System.Xml.Linq.XElement.Parse(resultContent));
         }
         catch (Exception ex)
         {
             return MessageDeliveryResponse.Error(ex.Message, e.GetType().Name);
         }
+    }
 
-        var responseMsg = await response.Content.ReadAsStringAsync(token).ConfigureAwait(false);
-        var xml = System.Xml.Linq.XElement.Parse(resultContent);
-        
+    internal MessageDeliveryResult ReadDeliveryResponse(XElement xml)
+    {   
         if (xml.Root.Name.ToString() == "bulletin")
         {
             // Return Bulletin ID
             var id = (int)xml.Elements("to-param").SingleOrDefault();
-            return MessageDeliveryResponse.Success(id);
+            return MessageDeliveryResult.Success(id);
         }
         else if (xml.Root.Name.ToString() == "errors")
         {
             // Return error
             var errorCode = (string)xml.Elements("code").FirstOrDefault();
             var errorMessages = xml.Elements("error").Select(el => (string)el);
-            return MessageDeliveryResponse.Error(errorCode, errorMessages);
+            return MessageDeliveryResult.Error(errorCode, errorMessages);
         }
 
-        // Unexpected response
-        return MessageDeliveryResponse.Error("", "Unexpected response returned by GovDelivery");
+        // Unexpected response format
+        return MessageDeliveryResult.Error("", "Unexpected response format returned by GovDelivery");
     }
 }
