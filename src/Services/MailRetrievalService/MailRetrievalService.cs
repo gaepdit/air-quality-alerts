@@ -39,7 +39,7 @@ public class MailRetrievalService(
             req.QueryParameters.Top = 50;
             req.QueryParameters.Select = ["from", "subject", "body", "sentDateTime", "internetMessageId"];
             req.QueryParameters.Filter =
-                $"sentDateTime ge {DateTime.Now.AddMinutes(-(_config.EmailCheckFrequency ?? 10L * 2L)):o}";
+                $"sentDateTime ge {DateTime.Now.AddMinutes(-((_config.EmailCheckFrequency ?? 10) * 2)):o}";
             AddHeader(req.Headers);
         }, token).ConfigureAwait(false);
 
@@ -84,5 +84,5 @@ public record GraphMailConfig
     public string? ClientId { get; set; }
     public string? ClientSecret { get; set; }
     public string? MailboxId { get; set; }
-    public long? EmailCheckFrequency { get; set; }
+    public int? EmailCheckFrequency { get; set; }
 }
