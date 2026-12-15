@@ -18,9 +18,13 @@ public class MessageDeliveryService(IHttpClientFactory http, ILogger<MessageDeli
 
     public async Task<MessageDeliveryResult> DeliverMessageAsync(OutgoingMessage message, CancellationToken token)
     {
+        var xmlString = message.AsXmlString();
+        if (string.IsNullOrWhiteSpace(xmlString))
+            return MessageDeliveryResult.Error("", "Invalid outgoing message format");
+
         var client = http.CreateClient(MessageDeliveryHttpClient);
         var endpoint = message.AsDraft ? DraftEndpoint : SendEndpoint;
-        var content = new StringContent(message.AsXmlString(), Encoding.UTF8, "text/xml");
+        var content = new StringContent(xmlString, Encoding.UTF8, "text/xml");
 
         using var response = await client.PostAsync(endpoint, content, token).ConfigureAwait(false);
 

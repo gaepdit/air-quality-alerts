@@ -2,9 +2,9 @@
 using AwesomeAssertions.Execution;
 using Services.MessageDeliveryService;
 
-namespace ServicesTests;
+namespace ServicesTests.MessageDeliveryServiceTests;
 
-public class ReadDeliveryResponseTests
+public class ReadResponseTests
 {
     [Test]
     public void SuccessResponse_ParsedCorrectly()
