@@ -9,21 +9,21 @@ public record MessageDeliveryResponse {
 
     public static MessageDeliveryResponse Success(int bulletinId) => new() 
     {
-        IsSuccessful = true;
-        BulletinId = bulletinId; 
-    }
+        IsSuccessful = true,
+        BulletinId = bulletinId,
+    };
 
     public static MessageDeliveryResponse Error(string errorCode, string? errorMessage = null) => new() 
     {
-        IsSuccessful = false;
-        ErrorCode = errorCode;
-        if(errorMessage != null) ErrorMessages.Add(errorMessage);
-    }
+        IsSuccessful = false,
+        ErrorCode = errorCode,
+        if(errorMessage != null) ErrorMessages.Add(errorMessage),
+    };
 
     public static MessageDeliveryResponse Error(string errorCode, IEnumerable<string> errorMessages) => new() 
     {
-        IsSuccessful = false;
-        ErrorCode = errorCode;
-        ErrorMessages.AddRange(errorMessages);
-    }
+        IsSuccessful = false,
+        ErrorCode = errorCode,
+        ErrorMessages.AddRange(errorMessages),
+    };
 }
