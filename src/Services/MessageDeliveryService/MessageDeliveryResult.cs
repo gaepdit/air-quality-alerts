@@ -5,7 +5,7 @@ public record MessageDeliveryResult {
     public bool IsSuccessful {get;init;}
     public string? ErrorCode {get;init;}
     public List<string> ErrorMessages {get;init;} = new();
-    public DateTimeOffset ProcessedAt { get; } = DateTimeOffset.Now();
+    public DateTimeOffset ProcessedAt { get; } = DateTimeOffset.Now;
 
     public static MessageDeliveryResult Success(int bulletinId) => new() 
     {
@@ -30,6 +30,6 @@ public record MessageDeliveryResult {
     {
         IsSuccessful = false,
         ErrorCode = errorCode,
-        ErrorMessages = errorMessages,
+        ErrorMessages = errorMessages.ToList(),
     };
 }

@@ -29,28 +29,31 @@ public class MessageDeliveryService(IHttpClientFactory http, ILogger<MessageDeli
         {
             response.EnsureSuccessStatusCode();
             var resultContent = await response.Content.ReadAsStringAsync(token).ConfigureAwait(false);
+
             return ReadResponse(resultContent);
         }
         catch (Exception ex)
         {
-            return MessageDeliveryResponse.Error(ex.Message, e.GetType().Name);
+            logger.LogError(ex, "GovDelivery exception for message {Id}.", message.InternetMessageId);
+
+            return MessageDeliveryResult.Error(ex.Message, ex.GetType().Name);
         }
     }
 
     internal static MessageDeliveryResult ReadResponse(string content)
     {   
-        var xml = System.Xml.Linq.XElement.Parse(resultContent);
+        var xml = System.Xml.Linq.XElement.Parse(content);
 
         if (xml.Root.Name.ToString() == "bulletin")
         {
             // Return Bulletin ID
-            var id = (int)xml.Elements("to-param").SingleOrDefault();
+            var id = (int)xml.Elements("to-param").Single();
             return MessageDeliveryResult.Success(id);
         }
         else if (xml.Root.Name.ToString() == "errors")
         {
             // Return error
-            var errorCode = (string)xml.Elements("code").FirstOrDefault();
+            var errorCode = (string?)xml.Elements("code").FirstOrDefault() ?? string.Empty;
             var errorMessages = xml.Elements("error").Select(el => (string)el);
             return MessageDeliveryResult.Error(errorCode, errorMessages);
         }
