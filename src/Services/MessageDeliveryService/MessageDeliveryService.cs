@@ -44,13 +44,13 @@ public class MessageDeliveryService(IHttpClientFactory http, ILogger<MessageDeli
     {   
         var xml = System.Xml.Linq.XElement.Parse(content);
 
-        if (xml.Root.Name.ToString() == "bulletin")
+        if (xml.Name.ToString() == "bulletin")
         {
             // Return Bulletin ID
             var id = (int)xml.Elements("to-param").Single();
             return MessageDeliveryResult.Success(id);
         }
-        else if (xml.Root.Name.ToString() == "errors")
+        else if (xml.Name.ToString() == "errors")
         {
             // Return error
             var errorCode = (string?)xml.Elements("code").FirstOrDefault() ?? string.Empty;
