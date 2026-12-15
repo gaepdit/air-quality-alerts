@@ -21,9 +21,9 @@ public sealed class BackgroundTaskQueue : IBackgroundTaskQueue
     public async ValueTask QueueWorkItemAsync(Func<CancellationToken, ValueTask> workItem)
     {
         ArgumentNullException.ThrowIfNull(workItem);
-        await _queue.Writer.WriteAsync(workItem);
+        await _queue.Writer.WriteAsync(workItem).ConfigureAwait(false);
     }
 
     public async ValueTask<Func<CancellationToken, ValueTask>> DequeueAsync(CancellationToken cancellationToken) =>
-        await _queue.Reader.ReadAsync(cancellationToken);
+        await _queue.Reader.ReadAsync(cancellationToken).ConfigureAwait(false);
 }

@@ -1,12 +1,12 @@
 ﻿using JetBrains.Annotations;
 using Microsoft.Graph.Models;
 
-namespace Services.Models;
+namespace Services.MailRetrievalService;
 
 [UsedImplicitly(ImplicitUseTargetFlags.Members)]
-public record MailMessage
+public record AlertMessage
 {
-    public MailMessage(Message message)
+    public AlertMessage(Message message)
     {
         From = message.From?.EmailAddress?.Address;
         Subject = message.Subject;

@@ -1,0 +1,12 @@
+﻿@model IEnumerable<string>
+@if (Model.Any())
+{
+    foreach (var item in Model)
+    {
+        <small class="px-2 py-1 me-1 text-info-emphasis bg-info-subtle border border-info-subtle rounded-2">@item</small>
+    }
+}
+else
+{
+    <span class="text-body-secondary fw-lighter">[None]</span>
+}
