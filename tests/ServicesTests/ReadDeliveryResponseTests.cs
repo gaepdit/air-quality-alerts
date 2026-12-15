@@ -10,13 +10,13 @@ public class ReadDeliveryResponseTests
     public void SuccessResponse_ParsedCorrectly()
     {
         // Arrange
-        var xml = """
-        <?xml version="1.0" encoding="UTF-8"?>
-        <bulletin>
-            <to-param>1234567</to-param>
-            <bulletin-uri>/api/account/ACCOUNT_CODE/bulletins/1234567.xml</bulletin-uri>
-        </bulletin>
-        """;
+        const string xml = """
+                           <?xml version="1.0" encoding="UTF-8"?>
+                           <bulletin>
+                               <to-param>1234567</to-param>
+                               <bulletin-uri>/api/account/ACCOUNT_CODE/bulletins/1234567.xml</bulletin-uri>
+                           </bulletin>
+                           """;
 
         // Act
         var result = MessageDeliveryService.ReadResponse(xml);
@@ -33,14 +33,14 @@ public class ReadDeliveryResponseTests
     public void ErrorResponse_ParsedCorrectly()
     {
         // Arrange
-        var xml = """
-        <?xml version="1.0" encoding="UTF-8"?>
-        <errors>
-            <code>AB-10000</code>
-            <error>Error one</error>
-            <error>Error two</error>
-        </errors>
-        """;
+        const string xml = """
+                           <?xml version="1.0" encoding="UTF-8"?>
+                           <errors>
+                               <code>AB-10000</code>
+                               <error>Error one</error>
+                               <error>Error two</error>
+                           </errors>
+                           """;
 
         // Act
         var result = MessageDeliveryService.ReadResponse(xml);
@@ -57,14 +57,14 @@ public class ReadDeliveryResponseTests
     public void InvalidResponse_ParsedCorrectly()
     {
         // Arrange
-        var xml = """
-        <?xml version="1.0" encoding="UTF-8"?>
-        <abc>
-            <code>AB-10000</code>
-            <error>Error one</error>
-            <error>Error two</error>
-        </abc>
-        """;
+        const string xml = """
+                           <?xml version="1.0" encoding="UTF-8"?>
+                           <abc>
+                               <code>AB-10000</code>
+                               <error>Error one</error>
+                               <error>Error two</error>
+                           </abc>
+                           """;
 
         // Act
         var result = MessageDeliveryService.ReadResponse(xml);

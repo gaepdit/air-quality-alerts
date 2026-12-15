@@ -21,7 +21,7 @@ public static class ApiUtilities
     /// <param name="relativeUrl">The relative path.</param>
     /// <param name="addTrailingSlash">Whether to add a trailing slash to the returned URL.</param>
     /// <returns>The combined URL.</returns>
-    public static Uri UrlCombine(Uri baseUrl, string? relativeUrl, bool addTrailingSlash = false)
+    private static Uri UrlCombine(Uri baseUrl, string? relativeUrl, bool addTrailingSlash = false)
     {
         Guard.NotNull(baseUrl);
         if (!baseUrl.IsAbsoluteUri) throw new ArgumentOutOfRangeException(nameof(baseUrl));

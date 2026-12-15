@@ -1,5 +1,4 @@
-﻿using JetBrains.Annotations;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using System.Text;
 using System.Xml.Linq;
 
@@ -29,36 +28,37 @@ public class MessageDeliveryService(IHttpClientFactory http, ILogger<MessageDeli
         {
             response.EnsureSuccessStatusCode();
             var resultContent = await response.Content.ReadAsStringAsync(token).ConfigureAwait(false);
-
             return ReadResponse(resultContent);
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "GovDelivery exception for message {Id}.", message.InternetMessageId);
-
             return MessageDeliveryResult.Error(ex.Message, ex.GetType().Name);
         }
     }
 
     internal static MessageDeliveryResult ReadResponse(string content)
-    {   
-        var xml = System.Xml.Linq.XElement.Parse(content);
+    {
+        var xml = XElement.Parse(content);
 
-        if (xml.Name.LocalName == "bulletin")
+        switch (xml.Name.LocalName)
         {
-            // Return Bulletin ID
-            var id = (int)xml.Elements("to-param").Single();
-            return MessageDeliveryResult.Success(id);
+            case "bulletin":
+            {
+                // Return Bulletin ID
+                var id = (int)xml.Elements("to-param").Single();
+                return MessageDeliveryResult.Success(id);
+            }
+            case "errors":
+            {
+                // Return error
+                var errorCode = (string?)xml.Elements("code").FirstOrDefault() ?? string.Empty;
+                var errorMessages = xml.Elements("error").Select(el => (string)el);
+                return MessageDeliveryResult.Error(errorCode, errorMessages);
+            }
+            default:
+                // Unexpected response format
+                return MessageDeliveryResult.Error("", "Unexpected response format returned by GovDelivery");
         }
-        else if (xml.Name.LocalName == "errors")
-        {
-            // Return error
-            var errorCode = (string?)xml.Elements("code").FirstOrDefault() ?? string.Empty;
-            var errorMessages = xml.Elements("error").Select(el => (string)el);
-            return MessageDeliveryResult.Error(errorCode, errorMessages);
-        }
-
-        // Unexpected response format
-        return MessageDeliveryResult.Error("", "Unexpected response format returned by GovDelivery");
     }
 }

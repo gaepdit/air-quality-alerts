@@ -34,26 +34,26 @@ public class MailProcessorService(
 
 
                 if (logger.IsEnabled(LogLevel.Information))
-                    logger.LogInformation("Bulletin {BulletinId} created for message {Id} at {Time}", result.BulletinId, message.InternetMessageId, result.ProcessedAt);
+                    logger.LogInformation("Bulletin {BulletinId} created for message {Id} at {Time}",
+                        result.BulletinId, message.InternetMessageId, result.ProcessedAt);
             }
-            else 
+            else
             {
                 // TODO: Save results in DB (Repository) and notify admins (NotificationService)
                 //       (Maybe retry?)
 
 
-                logger.LogError("GovDelivery error {ErrorCode} returned for {Id}.", result.ErrorCode, message.InternetMessageId);
+                logger.LogError("GovDelivery error {ErrorCode} returned for {Id}.",
+                    result.ErrorCode, message.InternetMessageId);
             }
 
             // TODO: Mark the message as read using MS Graph (add a method to IMailRetrievalService)
-
-
         }
         catch (Exception ex)
         {
             // TODO: Notify admins (NotificationService)
 
-            
+
             logger.LogError(ex, "Error occurred processing {Id}.", message.InternetMessageId);
         }
     }
