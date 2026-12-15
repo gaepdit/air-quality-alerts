@@ -13,7 +13,6 @@ public class MailParserService : IMailParserService
     {
         return new OutgoingMessage
         {
-            TemplateHeader = "Sample template header",
             Subject = "Air Quality Monitor Alert",
             Body = """
                    Location: Cumming
