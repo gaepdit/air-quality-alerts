@@ -1,6 +1,7 @@
 ﻿using JetBrains.Annotations;
 using Microsoft.Extensions.Logging;
 using System.Text;
+using System.Xml.Linq;
 
 namespace Services.MessageDeliveryService;
 
@@ -28,7 +29,7 @@ public class MessageDeliveryService(IHttpClientFactory http, ILogger<MessageDeli
         {
             response.EnsureSuccessStatusCode();
             var resultContent = await response.Content.ReadAsStringAsync(token).ConfigureAwait(false);
-            return ReadDeliveryResponse(System.Xml.Linq.XElement.Parse(resultContent));
+            return ReadResponse(resultContent);
         }
         catch (Exception ex)
         {
@@ -36,8 +37,10 @@ public class MessageDeliveryService(IHttpClientFactory http, ILogger<MessageDeli
         }
     }
 
-    internal MessageDeliveryResult ReadDeliveryResponse(XElement xml)
+    internal static MessageDeliveryResult ReadResponse(string content)
     {   
+        var xml = System.Xml.Linq.XElement.Parse(resultContent);
+
         if (xml.Root.Name.ToString() == "bulletin")
         {
             // Return Bulletin ID
