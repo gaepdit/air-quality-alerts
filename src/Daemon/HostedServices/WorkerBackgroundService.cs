@@ -16,12 +16,12 @@ public class WorkerBackgroundService(
         if (logger.IsEnabled(LogLevel.Information))
             logger.LogInformation($"{nameof(WorkerBackgroundService)} is starting.");
 
-        var interval = graphMailOptions.Value.EmailCheckFrequency ?? 10;
+        var interval = TimeSpan.FromMinutes(graphMailOptions.Value.EmailCheckFrequency ?? 10);
 
         while (!stoppingToken.IsCancellationRequested)
         {
             await mailRetrievalService.ReadAndQueueMessagesAsync(stoppingToken);
-            await Task.Delay(TimeSpan.FromMinutes(interval), stoppingToken);
+            await Task.Delay(interval, stoppingToken);
         }
     }
 

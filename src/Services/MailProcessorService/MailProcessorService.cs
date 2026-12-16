@@ -2,6 +2,8 @@
 using Services.MailParserService;
 using Services.MailRetrievalService;
 using Services.MessageDeliveryService;
+using Services.NotificationService;
+using Services.RepositoryService;
 
 namespace Services.MailProcessorService;
 
@@ -11,50 +13,56 @@ public interface IMailProcessorService
 }
 
 public class MailProcessorService(
-    IMailParserService parserService,
-    IMessageDeliveryService deliveryService,
+    IMailParserService parser,
+    IMessageDeliveryService delivery,
+    IRepositoryService repository,
+    INotificationService notification,
     ILogger<MailProcessorService> logger)
     : IMailProcessorService
 {
     public async ValueTask HandleAlertAsync(AlertMessage message, CancellationToken token)
     {
-        try
+        if (message.Body == null) return;
+
+        // TODO: Check first if outgoing message exists/previously processed (Repository)
+        //  If exists as not processed or invalid or successfully delivered, return.
+        //  If exists but unsuccessful, retry. (Create as new with RetryCount increment.)
+        //  If exists and retry limit exceeded, return. 
+
+
+        var alertRecord = new MailAlertRecord(message);
+        await repository.InsertAsync(alertRecord, token).ConfigureAwait(false);
+
+        var outgoingMessage = parser.ParseMail(message.Body);
+
+        if (outgoingMessage == null)
         {
-            if (message.Body == null) return;
+            alertRecord.IsInvalid();
+            await repository.UpdateAsync(alertRecord, token).ConfigureAwait(false);
+            return;
+        }
 
-            // TODO: Check if outgoing message has already been sent for this alert (Repository)
+        var result = await delivery.DeliverMessageAsync(outgoingMessage, token).ConfigureAwait(false);
+        alertRecord.AddDeliveryResult(outgoingMessage, result);
+        await repository.UpdateAsync(alertRecord, token).ConfigureAwait(false);
 
-
-            var outgoingMessage = parserService.ParseMail(message.Body);
-            var result = await deliveryService.DeliverMessageAsync(outgoingMessage, token).ConfigureAwait(false);
-
-            if (result.IsSuccessful)
-            {
-                // TODO: Save results in DB (Repository)
-
-
-                if (logger.IsEnabled(LogLevel.Information))
-                    logger.LogInformation("Bulletin {BulletinId} created for message {Id} at {Time}",
-                        result.BulletinId, message.InternetMessageId, result.ProcessedAt);
-            }
-            else
-            {
-                // TODO: Save results in DB (Repository) and notify admins (NotificationService)
-                //       (Maybe retry?)
-
-
-                logger.LogError("GovDelivery error {ErrorCode} returned for {Id}.",
-                    result.ErrorCode, message.InternetMessageId);
-            }
+        if (result.IsSuccessful)
+        {
+            if (logger.IsEnabled(LogLevel.Information))
+                logger.LogInformation("Bulletin {BulletinId} created for message {Id} at {Time}",
+                    result.BulletinId, message.InternetMessageId, result.ProcessedAt);
 
             // TODO: Mark the message as read using MS Graph (add a method to IMailRetrievalService)
-        }
-        catch (Exception ex)
-        {
-            // TODO: Notify admins (NotificationService)
 
 
-            logger.LogError(ex, "Error occurred processing {Id}.", message.InternetMessageId);
+            return;
         }
+
+        // TODO: Maybe retry?
+
+
+        await notification.SendAsync(message, outgoingMessage, result, token).ConfigureAwait(false);
+        logger.LogError("GovDelivery error {ErrorCode} returned for {Id}.",
+            result.ErrorCode, message.InternetMessageId);
     }
 }
