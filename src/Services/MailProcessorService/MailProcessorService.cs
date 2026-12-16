@@ -3,7 +3,7 @@ using Services.MailParserService;
 using Services.MailRetrievalService;
 using Services.MessageDeliveryService;
 using Services.NotificationService;
-using Services.RepositoryService;
+using Services.Repositories.Alerts;
 
 namespace Services.MailProcessorService;
 
@@ -15,7 +15,7 @@ public interface IMailProcessorService
 public class MailProcessorService(
     IMailParserService parser,
     IMessageDeliveryService delivery,
-    IRepositoryService repository,
+    IAlertRepository repository,
     INotificationService notification,
     ILogger<MailProcessorService> logger)
     : IMailProcessorService
@@ -30,7 +30,7 @@ public class MailProcessorService(
         //  If exists and retry limit exceeded, return. 
 
 
-        var alertRecord = new MailAlertRecord(message);
+        var alertRecord = new AlertRecord(message);
         await repository.InsertAlertAsync(alertRecord, token).ConfigureAwait(false);
 
         var outgoingMessage = parser.ParseMail(message.Body);

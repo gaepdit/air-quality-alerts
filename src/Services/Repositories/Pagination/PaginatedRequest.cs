@@ -1,6 +1,6 @@
 ﻿using Services.Utilities;
 
-namespace Services.RepositoryService.Pagination;
+namespace Services.Repositories.Pagination;
 
 public class PaginatedRequest(int pageNumber, int pageSize)
 {

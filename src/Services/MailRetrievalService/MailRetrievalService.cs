@@ -8,6 +8,7 @@ using Microsoft.Graph.Users.Item.MailFolders.Item.Messages;
 using Microsoft.Kiota.Abstractions;
 using Services.MailProcessorService;
 using Services.NotificationService;
+using Services.Repositories.MailRetrieval;
 using Services.TaskQueue;
 
 namespace Services.MailRetrievalService;
@@ -22,6 +23,7 @@ public class MailRetrievalService(
     IBackgroundTaskQueue taskQueue,
     IOptions<GraphMailConfig> graphMailOptions,
     IMailProcessorService processor,
+    IRetrievalRepository repository,
     INotificationService notification,
     ILogger<MailRetrievalService> logger)
     : IMailRetrievalService
@@ -42,29 +44,41 @@ public class MailRetrievalService(
             var messages = await graphClient.Users[_config.MailboxId].MailFolders["Inbox"]
                 .Messages.GetAsync(RequestConfiguration, token).ConfigureAwait(false);
 
-            if (messages?.Value == null) return;
+            if (messages?.Value == null)
+            {
+                await repository.SaveAttemptAsync(RetrievalRecord.Error("Null response received"), token)
+                    .ConfigureAwait(false);
+                return;
+            }
 
-            // Iterate over paged messages and queue each for processing
+            await repository.SaveAttemptAsync(RetrievalRecord.Success(messages.Value.Count, messages.OdataCount), token)
+                .ConfigureAwait(false);
+
+            // Iterate over pages and queue each message for processing
             var pageIterator = PageIterator<Message, MessageCollectionResponse>
                 .CreatePageIterator(graphClient, messages, MessageCallback, PageRequestConfigurator);
+
             await pageIterator.IterateAsync(token).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
-            await notification.SendAsync(ex).ConfigureAwait(false);
             logger.LogError(ex, "Exception occurred while retrieving emails from MS Graph");
+            await repository.SaveAttemptAsync(RetrievalRecord.Error(ex.Message), token).ConfigureAwait(false);
+            await notification.SendAsync(ex).ConfigureAwait(false);
         }
 
         return;
 
         // == Local functions ==
 
+        // TODO: Filter for unread messages (issue #22)
         // Configure the MS Graph request
         void RequestConfiguration(
             RequestConfiguration<MessagesRequestBuilder.MessagesRequestBuilderGetQueryParameters> req)
         {
             var dateCutoff = DateTime.Now.AddMinutes(-((_config.EmailCheckFrequency ?? 10) * 2));
-            req.QueryParameters.Top = 50;
+            req.QueryParameters.Top = _config.PageSize;
+            req.QueryParameters.Count = true;
             req.QueryParameters.Select = ["from", "subject", "body", "sentDateTime", "internetMessageId"];
             req.QueryParameters.Filter = $"sentDateTime ge {dateCutoff:o}";
             AddRequestHeader(req.Headers);

@@ -2,12 +2,12 @@
 using Services.MessageDeliveryService;
 using Services.Utilities;
 
-namespace Services.RepositoryService;
+namespace Services.Repositories.Alerts;
 
-public record MailAlertRecord
+public record AlertRecord
 {
     // ReSharper disable once ConvertToPrimaryConstructor
-    public MailAlertRecord(AlertMessage alertMessage)
+    public AlertRecord(AlertMessage alertMessage)
     {
         Id = Guid.NewGuid();
         AlertMessageId = Guard.NotNullOrWhiteSpace(alertMessage.InternetMessageId);

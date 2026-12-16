@@ -1,6 +1,6 @@
 ﻿using Services.Utilities;
 
-namespace Services.RepositoryService.Pagination;
+namespace Services.Repositories.Pagination;
 
 public class PaginatedResult<T>(IEnumerable<T> items, int totalCount, PaginatedRequest paging)
     where T : class
