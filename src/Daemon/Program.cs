@@ -4,6 +4,8 @@ using Services.MailParserService;
 using Services.MailProcessorService;
 using Services.MailRetrievalService;
 using Services.MessageDeliveryService;
+using Services.NotificationService;
+using Services.RepositoryService;
 using Services.TaskQueue;
 
 var builder = Host.CreateApplicationBuilder(args);
@@ -27,6 +29,8 @@ builder.Services.AddSingleton<IMailRetrievalService, MailRetrievalService>();
 builder.Services.AddSingleton<IMailProcessorService, MailProcessorService>();
 builder.Services.AddSingleton<IMailParserService, MailParserService>();
 builder.Services.AddSingleton<IMessageDeliveryService, MessageDeliveryService>();
+builder.Services.AddSingleton<INotificationService, NotificationService>();
+builder.Services.AddSingleton<IRepositoryService, RepositoryService>();
 
 // Build and run
 var host = builder.Build();

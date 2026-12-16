@@ -15,3 +15,18 @@ public interface INotificationService
     // (Get recipient from app settings.)
     Task SendAsync(Exception ex);
 }
+
+public class NotificationService : INotificationService
+{
+    public Task SendAsync(AlertMessage alertMessage, OutgoingMessage outgoingMessage,
+        MessageDeliveryResult deliveryResult,
+        CancellationToken token = default)
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task SendAsync(Exception ex)
+    {
+        return Task.CompletedTask;
+    }
+}

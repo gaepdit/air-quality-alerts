@@ -31,20 +31,20 @@ public class MailProcessorService(
 
 
         var alertRecord = new MailAlertRecord(message);
-        await repository.InsertAsync(alertRecord, token).ConfigureAwait(false);
+        await repository.InsertAlertAsync(alertRecord, token).ConfigureAwait(false);
 
         var outgoingMessage = parser.ParseMail(message.Body);
 
         if (outgoingMessage == null)
         {
             alertRecord.IsInvalid();
-            await repository.UpdateAsync(alertRecord, token).ConfigureAwait(false);
+            await repository.UpdateAlertAsync(alertRecord, token).ConfigureAwait(false);
             return;
         }
 
         var result = await delivery.DeliverMessageAsync(outgoingMessage, token).ConfigureAwait(false);
         alertRecord.AddDeliveryResult(outgoingMessage, result);
-        await repository.UpdateAsync(alertRecord, token).ConfigureAwait(false);
+        await repository.UpdateAlertAsync(alertRecord, token).ConfigureAwait(false);
 
         if (result.IsSuccessful)
         {
