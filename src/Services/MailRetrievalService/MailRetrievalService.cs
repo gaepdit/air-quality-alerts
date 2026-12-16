@@ -4,8 +4,10 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.Graph;
 using Microsoft.Graph.Models;
+using Microsoft.Graph.Users.Item.MailFolders.Item.Messages;
 using Microsoft.Kiota.Abstractions;
 using Services.MailProcessorService;
+using Services.NotificationService;
 using Services.TaskQueue;
 
 namespace Services.MailRetrievalService;
@@ -19,12 +21,12 @@ public interface IMailRetrievalService
 public class MailRetrievalService(
     IBackgroundTaskQueue taskQueue,
     IOptions<GraphMailConfig> graphMailOptions,
-    IMailProcessorService processorService,
+    IMailProcessorService processor,
+    INotificationService notification,
     ILogger<MailRetrievalService> logger)
     : IMailRetrievalService
 {
     private readonly GraphMailConfig _config = graphMailOptions.Value;
-    private const string PreferHeader = "IdType=\"ImmutableId\", outlook.body-content-type=\"text\"";
 
     public async Task ReadAndQueueMessagesAsync(CancellationToken token)
     {
@@ -34,29 +36,46 @@ public class MailRetrievalService(
         // Retrieve messages from mailbox
         var credential = new ClientSecretCredential(_config.TenantId, _config.ClientId, _config.ClientSecret);
         var graphClient = new GraphServiceClient(credential);
-        var messages = await graphClient.Users[_config.MailboxId].MailFolders["Inbox"].Messages.GetAsync(req =>
+
+        try
         {
-            req.QueryParameters.Top = 50;
-            req.QueryParameters.Select = ["from", "subject", "body", "sentDateTime", "internetMessageId"];
-            req.QueryParameters.Filter =
-                $"sentDateTime ge {DateTime.Now.AddMinutes(-((_config.EmailCheckFrequency ?? 10) * 2)):o}";
-            AddHeader(req.Headers);
-        }, token).ConfigureAwait(false);
+            var messages = await graphClient.Users[_config.MailboxId].MailFolders["Inbox"]
+                .Messages.GetAsync(RequestConfiguration, token).ConfigureAwait(false);
 
-        if (messages?.Value == null) return;
+            if (messages?.Value == null) return;
 
-        // Iterate over paged messages and queue each for processing
-        var pageIterator = PageIterator<Message, MessageCollectionResponse>
-            .CreatePageIterator(graphClient, messages, MessageCallback, RequestConfigurator);
-        await pageIterator.IterateAsync(token).ConfigureAwait(false);
+            // Iterate over paged messages and queue each for processing
+            var pageIterator = PageIterator<Message, MessageCollectionResponse>
+                .CreatePageIterator(graphClient, messages, MessageCallback, PageRequestConfigurator);
+            await pageIterator.IterateAsync(token).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            await notification.SendAsync(ex).ConfigureAwait(false);
+            logger.LogError(ex, "Exception occurred while retrieving emails from MS Graph");
+        }
 
         return;
 
+        // == Local functions ==
+
+        // Configure the MS Graph request
+        void RequestConfiguration(
+            RequestConfiguration<MessagesRequestBuilder.MessagesRequestBuilderGetQueryParameters> req)
+        {
+            var dateCutoff = DateTime.Now.AddMinutes(-((_config.EmailCheckFrequency ?? 10) * 2));
+            req.QueryParameters.Top = 50;
+            req.QueryParameters.Select = ["from", "subject", "body", "sentDateTime", "internetMessageId"];
+            req.QueryParameters.Filter = $"sentDateTime ge {dateCutoff:o}";
+            AddRequestHeader(req.Headers);
+        }
+
+        // Queue each mail alert for processing
         async Task<bool> MessageCallback(Message? message)
         {
             if (message == null) return true;
 
-            await taskQueue.QueueWorkItemAsync(ct => processorService.HandleAlertAsync(new AlertMessage(message), ct))
+            await taskQueue.QueueWorkItemAsync(ct => processor.HandleAlertAsync(new AlertMessage(message), ct))
                 .ConfigureAwait(false);
 
             if (logger.IsEnabled(LogLevel.Information))
@@ -66,13 +85,14 @@ public class MailRetrievalService(
             return true;
         }
 
-        // Used to re-add the header to subsequent requests
-        static RequestInformation RequestConfigurator(RequestInformation req)
+        // Configure subsequent MS Graph page requests (used to re-add the header to subsequent requests)
+        static RequestInformation PageRequestConfigurator(RequestInformation req)
         {
-            AddHeader(req.Headers);
+            AddRequestHeader(req.Headers);
             return req;
         }
 
-        static void AddHeader(RequestHeaders headers) => headers.Add("Prefer", PreferHeader);
+        static void AddRequestHeader(RequestHeaders headers) =>
+            headers.Add("Prefer", "IdType=\"ImmutableId\", outlook.body-content-type=\"text\"");
     }
 }
