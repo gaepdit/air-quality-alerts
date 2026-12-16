@@ -22,4 +22,5 @@ public record AlertMessage
     public DateTimeOffset? SentDateTime { get; init; }
     public string? InternetMessageId { get; init; }
     public string? OutlookImmutableId { get; init; }
+    public DateTimeOffset RetrievedAt { get; } = DateTimeOffset.Now;
 }
