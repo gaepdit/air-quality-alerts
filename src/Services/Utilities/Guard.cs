@@ -21,4 +21,10 @@ public static class Guard
         string.IsNullOrWhiteSpace(value)
             ? throw new ArgumentException("Value cannot be null, empty, or white space.", parameterName)
             : value;
+
+    public static int Positive(int value, [CallerArgumentExpression("value")] string? parameterName = null) =>
+        value <= 0 ? throw new ArgumentException("Value must be positive (greater than zero).", parameterName) : value;
+
+    public static int NotNegative(int value, [CallerArgumentExpression("value")] string? parameterName = null) =>
+        value < 0 ? throw new ArgumentException("Value cannot be negative.", parameterName) : value;
 }

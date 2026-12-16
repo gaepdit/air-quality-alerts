@@ -4,12 +4,12 @@ namespace Services.MailParserService;
 
 public interface IMailParserService
 {
-    OutgoingMessage ParseMail(string mail);
+    OutgoingMessage? ParseMail(string mail);
 }
 
 public class MailParserService : IMailParserService
 {
-    public OutgoingMessage ParseMail(string mail)
+    public OutgoingMessage? ParseMail(string mail)
     {
         return new OutgoingMessage
         {

@@ -10,4 +10,5 @@ public record GraphMailConfig
     public string? ClientSecret { get; set; }
     public string? MailboxId { get; set; }
     public int? EmailCheckFrequency { get; set; }
+    public int? PageSize { get; set; }
 }
