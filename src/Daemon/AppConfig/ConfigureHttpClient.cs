@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Options;
 using Polly;
-using Services.MessageDeliveryService;
+using Services.BulletinDeliveryService;
 using Services.Utilities;
 using System.Net.Http.Headers;
 
@@ -11,14 +11,14 @@ public static class HttpClientConfiguration
 {
     public static void ConfigureHttpClient(this IServiceCollection services)
     {
-        services.AddHttpClient(nameof(MessageDeliveryService.MessageDeliveryHttpClient), (serviceProvider, client) =>
+        services.AddHttpClient(nameof(BulletinDeliveryService.BulletinDeliveryHttpClient), (serviceProvider, client) =>
             {
                 var config = serviceProvider.GetRequiredService<IOptions<GovDeliveryConfig>>().Value;
                 Guard.NotNull(config.HostAddress);
                 Guard.NotNull(config.AccountCode);
                 Guard.NotNull(config.BasicAuth);
 
-                client.BaseAddress = ApiUtilities.UrlCombine(config.HostAddress, config.AccountCode, true);
+                client.BaseAddress = UrlUtilities.UrlCombine(config.HostAddress, config.AccountCode, true);
                 client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", config.BasicAuth);
             })
             .AddStandardResilienceHandler().Configure(options =>

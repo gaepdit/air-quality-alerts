@@ -2,23 +2,23 @@
 
 namespace Services.Repositories.MailRetrieval;
 
+// Retrieval attempts table
 public interface IRetrievalRepository
 {
-    // Retrieval attempts table
-    Task SaveAttemptAsync(RetrievalRecord record, CancellationToken token = default);
+    Task InsertAsync(RetrievalRecord record, CancellationToken token = default);
 
-    Task<PaginatedResult<RetrievalRecord>> ListRetrievalAttemptsAsync(PaginatedRequest paging,
+    Task<PaginatedResult<RetrievalRecord>> ListAsync(PaginatedRequest paging,
         CancellationToken token = default);
 }
 
 public class RetrievalRepository : IRetrievalRepository
 {
-    public Task SaveAttemptAsync(RetrievalRecord record, CancellationToken token = default)
+    public Task InsertAsync(RetrievalRecord record, CancellationToken token = default)
     {
         return Task.CompletedTask;
     }
 
-    public Task<PaginatedResult<RetrievalRecord>> ListRetrievalAttemptsAsync(PaginatedRequest paging,
+    public Task<PaginatedResult<RetrievalRecord>> ListAsync(PaginatedRequest paging,
         CancellationToken token = default)
     {
         return Task.FromResult(new PaginatedResult<RetrievalRecord>([], 0, new PaginatedRequest(1, 1)));

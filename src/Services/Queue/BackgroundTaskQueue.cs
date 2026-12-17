@@ -1,6 +1,6 @@
 ﻿using System.Threading.Channels;
 
-namespace Services.TaskQueue;
+namespace Services.Queue;
 
 public interface IBackgroundTaskQueue
 {

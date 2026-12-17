@@ -1,10 +1,10 @@
 ﻿using AwesomeAssertions;
-using Services.MessageDeliveryService;
+using Services.BulletinDeliveryService;
 
 namespace ServicesTests.MessageDeliveryServiceTests;
 
 [TestFixture]
-public class OutgoingMessageTests
+public class BulletinTests
 {
     [Test]
     public void AsXmlString_ParsedCorrectly()
@@ -24,7 +24,7 @@ public class OutgoingMessageTests
             "</topics>" +
             "</bulletin>";
 
-        var message = new OutgoingMessage
+        var bulletin = new Bulletin
         {
             Subject = "Subject",
             Body = "<p>Body with <em>formatting</em></p>",
@@ -32,7 +32,7 @@ public class OutgoingMessageTests
         };
 
         // Act
-        var result = message.AsXmlString();
+        var result = bulletin.AsApiXmlString();
 
         // Assert
         result.Should().Be(expected);
@@ -41,14 +41,14 @@ public class OutgoingMessageTests
     [Test]
     public void AsXmlString_MissingSubject_ReturnsEmptyString()
     {
-        var message = new OutgoingMessage
+        var bulletin = new Bulletin
         {
             Body = "<p>Body with <em>formatting</em></p>",
             Topics = ["Topic1", "Topic2"],
         };
 
         // Act
-        var result = message.AsXmlString();
+        var result = bulletin.AsApiXmlString();
 
         // Assert
         result.Should().BeEmpty();
@@ -57,14 +57,14 @@ public class OutgoingMessageTests
     [Test]
     public void AsXmlString_MissingBody_ReturnsEmptyString()
     {
-        var message = new OutgoingMessage
+        var bulletin = new Bulletin
         {
             Subject = "Subject",
             Topics = ["Topic1", "Topic2"],
         };
 
         // Act
-        var result = message.AsXmlString();
+        var result = bulletin.AsApiXmlString();
 
         // Assert
         result.Should().BeEmpty();
@@ -73,14 +73,14 @@ public class OutgoingMessageTests
     [Test]
     public void AsXmlString_MissingTopics_ReturnsEmptyString()
     {
-        var message = new OutgoingMessage
+        var bulletin = new Bulletin
         {
             Subject = "Subject",
             Body = "<p>Body with <em>formatting</em></p>",
         };
 
         // Act
-        var result = message.AsXmlString();
+        var result = bulletin.AsApiXmlString();
 
         // Assert
         result.Should().BeEmpty();

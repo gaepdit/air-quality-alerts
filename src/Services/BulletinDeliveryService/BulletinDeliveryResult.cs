@@ -1,6 +1,6 @@
-namespace Services.MessageDeliveryService;
+namespace Services.BulletinDeliveryService;
 
-public record MessageDeliveryResult
+public record BulletinDeliveryResult
 {
     public int? BulletinId { get; private init; }
     public bool IsSuccessful { get; private init; }
@@ -8,26 +8,26 @@ public record MessageDeliveryResult
     public List<string> ErrorMessages { get; private init; } = [];
     public DateTimeOffset ProcessedAt { get; } = DateTimeOffset.Now;
 
-    public static MessageDeliveryResult Success(int bulletinId) => new()
+    public static BulletinDeliveryResult Success(int bulletinId) => new()
     {
         IsSuccessful = true,
         BulletinId = bulletinId,
     };
 
-    public static MessageDeliveryResult Error(string errorCode) => new()
+    public static BulletinDeliveryResult Error(string errorMessage) => new()
     {
         IsSuccessful = false,
-        ErrorCode = errorCode,
+        ErrorMessages = [errorMessage],
     };
 
-    public static MessageDeliveryResult Error(string errorCode, string errorMessage) => new()
+    public static BulletinDeliveryResult Error(string errorCode, string errorMessage) => new()
     {
         IsSuccessful = false,
         ErrorCode = errorCode,
         ErrorMessages = [errorMessage],
     };
 
-    public static MessageDeliveryResult Error(string errorCode, IEnumerable<string> errorMessages) => new()
+    public static BulletinDeliveryResult Error(string errorCode, IEnumerable<string> errorMessages) => new()
     {
         IsSuccessful = false,
         ErrorCode = errorCode,

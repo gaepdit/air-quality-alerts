@@ -1,33 +1,32 @@
-﻿using Services.MailRetrievalService;
-using Services.MessageDeliveryService;
+﻿using Services.BulletinDeliveryService;
 using Services.Utilities;
 
 namespace Services.Repositories.Alerts;
 
 public record AlertRecord
 {
-    // ReSharper disable once ConvertToPrimaryConstructor
-    public AlertRecord(AlertMessage alertMessage)
+    public AlertRecord(string alert, Bulletin? bulletin, bool asDraft)
     {
         Id = Guid.NewGuid();
-        AlertMessageId = Guard.NotNullOrWhiteSpace(alertMessage.InternetMessageId);
-        AlertMessageMessage = alertMessage;
+        Alert = Guard.NotNullOrWhiteSpace(alert);
+        AsDraft = asDraft;
         RecordCreatedAt = DateTimeOffset.Now;
+
+        if (bulletin is null) return;
+        IsValid = true;
+        Bulletin = bulletin;
+        Bulletin.AlertId = Id;
     }
 
-    public Guid Id { get; init; }
-    public bool Processed { get; private set; }
-    public int RetryCount { get; init; }
+    public Guid Id { get; private init; }
+    public string Alert { get; private init; }
+    public bool IsValid { get; private init; }
+    public bool AsDraft { get; private init; }
 
-    // Alert message
-    public string AlertMessageId { get; init; }
-    public AlertMessage AlertMessageMessage { get; init; }
-    public bool? IsValidAlert { get; private set; }
-
-    // Bulletin delivery
+    // Bulletin
+    public Bulletin? Bulletin { get; set; }
     public int? BulletinId { get; private set; } // Add Unique index
     public bool? IsDeliverySuccessful { get; private set; }
-    public OutgoingMessage? OutgoingMessage { get; private set; }
     public string? ErrorCode { get; private set; }
     public List<string>? ErrorMessages { get; private set; }
 
@@ -35,19 +34,10 @@ public record AlertRecord
     public DateTimeOffset RecordCreatedAt { get; init; }
     public DateTimeOffset RecordUpdatedAt { get; private set; }
 
-    public void IsInvalid()
+    public void AddDeliveryResult(BulletinDeliveryResult deliveryResult)
     {
-        Processed = true;
-        IsValidAlert = false;
-    }
-
-    public void AddDeliveryResult(OutgoingMessage outgoingMessage, MessageDeliveryResult deliveryResult)
-    {
-        Processed = true;
-        IsValidAlert = true;
         BulletinId = deliveryResult.BulletinId;
         IsDeliverySuccessful = deliveryResult.IsSuccessful;
-        OutgoingMessage = outgoingMessage;
         ErrorCode = deliveryResult.ErrorCode;
         ErrorMessages = deliveryResult.ErrorMessages;
         RecordUpdatedAt = DateTimeOffset.Now;

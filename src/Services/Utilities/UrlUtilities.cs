@@ -1,6 +1,6 @@
 ﻿namespace Services.Utilities;
 
-public static class ApiUtilities
+public static class UrlUtilities
 {
     /// <summary>
     /// Combine a base URL and a relative URL path, correctly handling path separators.

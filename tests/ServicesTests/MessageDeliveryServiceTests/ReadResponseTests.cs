@@ -1,6 +1,6 @@
 ﻿using AwesomeAssertions;
 using AwesomeAssertions.Execution;
-using Services.MessageDeliveryService;
+using Services.BulletinDeliveryService;
 
 namespace ServicesTests.MessageDeliveryServiceTests;
 
@@ -19,7 +19,7 @@ public class ReadResponseTests
                            """;
 
         // Act
-        var result = MessageDeliveryService.ReadResponse(xml);
+        var result = BulletinDeliveryService.ReadResponse(xml);
 
         // Assert
         using var scope = new AssertionScope();
@@ -43,7 +43,7 @@ public class ReadResponseTests
                            """;
 
         // Act
-        var result = MessageDeliveryService.ReadResponse(xml);
+        var result = BulletinDeliveryService.ReadResponse(xml);
 
         // Assert
         using var scope = new AssertionScope();
@@ -67,7 +67,7 @@ public class ReadResponseTests
                            """;
 
         // Act
-        var result = MessageDeliveryService.ReadResponse(xml);
+        var result = BulletinDeliveryService.ReadResponse(xml);
 
         // Assert
         using var scope = new AssertionScope();

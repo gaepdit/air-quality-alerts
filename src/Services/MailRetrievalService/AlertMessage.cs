@@ -14,13 +14,16 @@ public record AlertMessage
         SentDateTime = message.SentDateTime;
         InternetMessageId = message.InternetMessageId;
         OutlookImmutableId = message.Id;
+        RetrievedAt = DateTimeOffset.Now;
+        AsDraft = message.Subject?.StartsWith("TEST") ?? true;
     }
 
-    public string? From { get; init; }
-    public string? Subject { get; init; }
-    public string? Body { get; init; }
-    public DateTimeOffset? SentDateTime { get; init; }
-    public string? InternetMessageId { get; init; }
-    public string? OutlookImmutableId { get; init; }
-    public DateTimeOffset RetrievedAt { get; } = DateTimeOffset.Now;
+    public string? From { get; private init; }
+    public string? Subject { get; private init; }
+    public string? Body { get; private init; }
+    public DateTimeOffset? SentDateTime { get; private init; }
+    public string? InternetMessageId { get; private init; }
+    public string? OutlookImmutableId { get; private init; }
+    public DateTimeOffset RetrievedAt { get; }
+    public bool AsDraft { get; private init; }
 }

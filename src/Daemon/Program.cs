@@ -1,13 +1,13 @@
 using Daemon.AppConfig;
 using Daemon.HostedServices;
+using Services.BulletinDeliveryService;
 using Services.MailParserService;
 using Services.MailProcessorService;
 using Services.MailRetrievalService;
-using Services.MessageDeliveryService;
 using Services.NotificationService;
+using Services.Queue;
 using Services.Repositories.Alerts;
 using Services.Repositories.MailRetrieval;
-using Services.TaskQueue;
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -29,10 +29,11 @@ builder.Services.AddSingleton<IBackgroundTaskQueue>(_ =>
 builder.Services.AddSingleton<IMailRetrievalService, MailRetrievalService>();
 builder.Services.AddSingleton<IMailProcessorService, MailProcessorService>();
 builder.Services.AddSingleton<IMailParserService, MailParserService>();
-builder.Services.AddSingleton<IMessageDeliveryService, MessageDeliveryService>();
+builder.Services.AddSingleton<IBulletinDeliveryService, BulletinDeliveryService>();
 builder.Services.AddSingleton<INotificationService, NotificationService>();
-builder.Services.AddSingleton<IAlertRepository, AlertRepository>();
 builder.Services.AddSingleton<IRetrievalRepository, RetrievalRepository>();
+builder.Services.AddSingleton<IAlertRepository, AlertRepository>();
+builder.Services.AddSingleton<IAlertManager, AlertManager>();
 
 // Build and run
 var host = builder.Build();

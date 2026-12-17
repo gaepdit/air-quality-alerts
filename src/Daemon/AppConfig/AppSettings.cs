@@ -1,6 +1,6 @@
 using Azure.Identity;
+using Services.BulletinDeliveryService;
 using Services.MailRetrievalService;
-using Services.MessageDeliveryService;
 using System.Reflection;
 
 namespace Daemon.AppConfig;

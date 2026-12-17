@@ -1,4 +1,4 @@
-﻿using Services.TaskQueue;
+﻿using Services.Queue;
 
 namespace Daemon.HostedServices;
 
