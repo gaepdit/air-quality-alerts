@@ -73,7 +73,7 @@ public class ReadResponseTests
         using var scope = new AssertionScope();
         result.IsSuccessful.Should().BeFalse();
         result.BulletinId.Should().BeNull();
-        result.ErrorCode.Should().BeEmpty();
+        result.ErrorCode.Should().BeNull();
         result.ErrorMessages.Should().HaveCount(1);
         result.ErrorMessages[0].Should().Be("Unexpected response format returned by GovDelivery");
     }
