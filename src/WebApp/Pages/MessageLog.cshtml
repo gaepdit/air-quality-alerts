@@ -1,0 +1,418 @@
+﻿@page
+@model MessageLogModel
+
+@{
+    ViewData["Title"] = "Message Log";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<p>
+    View the parsing and delivery results for received emails.
+</p>
+
+@if (Model.Result.CurrentCount == 0)
+{
+    <div class="alert alert-info">
+        No email records found.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Retrieved At</th>
+                    <th scope="col">Sender</th>
+                    <th scope="col">Subject</th>
+                    <th scope="col">Parsing Result</th>
+                    <th scope="col">Alerts</th>
+                    <th scope="col">Delivery Result</th>
+                    <th scope="col">Mode</th>
+                    <th scope="col">Details</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var record in Model.Result.Items)
+                {
+                    var detailsId = $"details-{record.Id}";
+
+                    var successfulCount = record.Alerts.Count(
+                        a => a.IsDeliverySuccessful == true);
+
+                    var failedCount = record.Alerts.Count(
+                        a => a.IsDeliverySuccessful == false);
+
+                    var pendingCount = record.Alerts.Count(
+                        a => a.IsValid &&
+                             a.IsDeliverySuccessful == null);
+
+                    var invalidCount = record.Alerts.Count(
+                        a => !a.IsValid);
+
+                    <tr>
+                        <td>
+                            @record.AlertMessage.RetrievedAt.ToString("g")
+                        </td>
+
+                        <td>
+                            @record.AlertMessage.From
+                        </td>
+
+                        <td>
+                            @record.AlertMessage.Subject
+                        </td>
+
+                        <td>
+                            @if (!record.Processed)
+                            {
+                                <span class="text-warning">Pending</span>
+                            }
+                            else if (record.IsValid == true)
+                            {
+                                <span class="text-success">Valid</span>
+                            }
+                            else if (record.IsValid == false)
+                            {
+                                <span class="text-danger">Invalid</span>
+                            }
+                            else
+                            {
+                                <span class="text-body-secondary">
+                                    Unknown
+                                </span>
+                            }
+                        </td>
+
+                        <td>
+                            @record.Alerts.Count
+                        </td>
+
+                        <td>
+                            @if (successfulCount > 0)
+                            {
+                                <div class="text-success">
+                                    @successfulCount successful
+                                </div>
+                            }
+
+                            @if (failedCount > 0)
+                            {
+                                <div class="text-danger">
+                                    @failedCount failed
+                                </div>
+                            }
+
+                            @if (pendingCount > 0)
+                            {
+                                <div class="text-warning">
+                                    @pendingCount pending
+                                </div>
+                            }
+
+                            @if (invalidCount > 0)
+                            {
+                                <div class="text-body-secondary">
+                                    @invalidCount not attempted
+                                </div>
+                            }
+
+                            @if (record.Alerts.Count == 0)
+                            {
+                                <span class="text-body-secondary">
+                                    No alerts
+                                </span>
+                            }
+                        </td>
+
+                        <td>
+                            @(record.AlertMessage.AsDraft ? "Draft" : "Live")
+                        </td>
+
+                        <td>
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-secondary message-details-toggle"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#@detailsId"
+                                    aria-expanded="false"
+                                    aria-controls="@detailsId">
+                                View Details
+                            </button>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td colspan="8" class="p-0">
+                            <div class="collapse" id="@detailsId">
+                                <div class="p-3 bg-body-tertiary">
+
+                                    <h2 class="h5">Email Details</h2>
+
+                                    <dl class="row">
+                                        <dt class="col-sm-3">Message ID</dt>
+                                        <dd class="col-sm-9 text-break">
+                                            @record.InternetMessageId
+                                        </dd>
+
+                                        <dt class="col-sm-3">Sent Date</dt>
+                                        <dd class="col-sm-9">
+                                            @record.AlertMessage.SentDateTime?.ToString("g")
+                                        </dd>
+
+                                        <dt class="col-sm-3">Retrieved At</dt>
+                                        <dd class="col-sm-9">
+                                            @record.AlertMessage.RetrievedAt.ToString("g")
+                                        </dd>
+
+                                        <dt class="col-sm-3">Processed</dt>
+                                        <dd class="col-sm-9">
+                                            @(record.Processed ? "Yes" : "No")
+                                        </dd>
+
+                                        @if (!string.IsNullOrWhiteSpace(record.InvalidReason))
+                                        {
+                                            <dt class="col-sm-3">
+                                                Invalid Reason
+                                            </dt>
+
+                                            <dd class="col-sm-9 text-danger">
+                                                @record.InvalidReason
+                                            </dd>
+                                        }
+                                    </dl>
+
+                                    <h3 class="h6">Original Email</h3>
+
+                                    <div class="p-3 border rounded-1
+                                        bg-light-subtle mb-3">
+                                        <div class="preserve-whitespace text-break">
+                                            @record.AlertMessage.Body
+                                        </div>
+                                    </div>
+
+                                    <h2 class="h5">Alert Results</h2>
+
+                                    @if (record.Alerts.Count == 0)
+                                    {
+                                        <p class="text-body-secondary">
+                                            No alerts available.
+                                        </p>
+                                    }
+
+                                    @foreach (var alert in record.Alerts)
+                                    {
+                                        <div class="border rounded p-3 mb-3">
+
+                                            <dl class="row mb-0">
+
+                                                <dt class="col-sm-3">
+                                                    Alert ID
+                                                </dt>
+                                                <dd class="col-sm-9">
+                                                    @alert.Id
+                                                </dd>
+
+                                                <dt class="col-sm-3">
+                                                    Alert Content
+                                                </dt>
+                                                <dd class="col-sm-9">
+                                                    @alert.Alert
+                                                </dd>
+
+                                                <dt class="col-sm-3">
+                                                    Parsing Result
+                                                </dt>
+                                                <dd class="col-sm-9">
+                                                    @if (alert.IsValid)
+                                                    {
+                                                        <span class="text-success">
+                                                            Valid
+                                                        </span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-danger">
+                                                            Invalid
+                                                        </span>
+                                                    }
+                                                </dd>
+
+                                                <dt class="col-sm-3">
+                                                    Delivery Mode
+                                                </dt>
+                                                <dd class="col-sm-9">
+                                                    @(alert.AsDraft ? "Draft" : "Live")
+                                                </dd>
+
+                                                <dt class="col-sm-3">
+                                                    Delivery Result
+                                                </dt>
+                                                <dd class="col-sm-9">
+                                                    @if (alert.IsDeliverySuccessful == true)
+                                                    {
+                                                        <span class="text-success">
+                                                            Successful
+                                                        </span>
+                                                    }
+                                                    else if (alert.IsDeliverySuccessful == false)
+                                                    {
+                                                        <span class="text-danger">
+                                                            Failed
+                                                        </span>
+                                                    }
+                                                    else if (!alert.IsValid)
+                                                    {
+                                                        <span class="text-body-secondary">
+                                                            Not Attempted
+                                                        </span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-warning">
+                                                            Pending
+                                                        </span>
+                                                    }
+                                                </dd>
+
+                                                @if (alert.BulletinId.HasValue)
+                                                {
+                                                    <dt class="col-sm-3">
+                                                        Bulletin ID
+                                                    </dt>
+                                                    <dd class="col-sm-9">
+                                                        @alert.BulletinId
+                                                    </dd>
+                                                }
+
+                                                @if (!string.IsNullOrWhiteSpace(alert.ErrorCode))
+                                                {
+                                                    <dt class="col-sm-3">
+                                                        Error Code
+                                                    </dt>
+                                                    <dd class="col-sm-9 text-danger">
+                                                        @alert.ErrorCode
+                                                    </dd>
+                                                }
+
+                                                @if (alert.ErrorMessages is { Count: > 0 })
+                                                {
+                                                    <dt class="col-sm-3">
+                                                        Error Messages
+                                                    </dt>
+
+                                                    <dd class="col-sm-9 text-danger">
+                                                        <ul class="mb-0">
+                                                            @foreach (var error in alert.ErrorMessages)
+                                                            {
+                                                                <li>@error</li>
+                                                            }
+                                                        </ul>
+                                                    </dd>
+                                                }
+
+                                                @if (alert.Bulletin is not null)
+                                                {
+                                                    <dt class="col-sm-3">
+                                                        Bulletin Subject
+                                                    </dt>
+                                                    <dd class="col-sm-9">
+                                                        @alert.Bulletin.Subject
+                                                    </dd>
+
+                                                    <dt class="col-sm-3">
+                                                        Topics
+                                                    </dt>
+                                                    <dd class="col-sm-9">
+                                                        @Html.DisplayFor(
+                                                            _ => alert.Bulletin.Topics,
+                                                            "TopicLabels")
+                                                    </dd>
+
+                                                    <dt class="col-sm-3">
+                                                        Bulletin Body
+                                                    </dt>
+                                                    <dd class="col-sm-9">
+                                                        <div class="p-3 border rounded-1
+                                                            bg-light-subtle">
+                                                            <div class="preserve-whitespace">
+                                                                @alert.Bulletin.Body
+                                                            </div>
+                                                        </div>
+                                                    </dd>
+                                                }
+
+                                            </dl>
+                                        </div>
+                                    }
+
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex justify-content-between
+        align-items-center flex-wrap gap-2 mt-3">
+
+        <div class="text-body-secondary">
+            Showing @Model.Result.FirstItemIndex
+            - @Model.Result.LastItemIndex
+            of @Model.Result.TotalCount records
+        </div>
+
+        <nav aria-label="Message log pagination">
+            <ul class="pagination mb-0">
+
+                @if (Model.Result.HasPreviousPage)
+                {
+                    <li class="page-item">
+                        <a class="page-link"
+                           asp-page="/MessageLog"
+                           asp-route-pageNumber="1">
+                            First
+                        </a>
+                    </li>
+
+                    <li class="page-item">
+                        <a class="page-link"
+                           asp-page="/MessageLog"
+                           asp-route-pageNumber="@Model.Result.PreviousPageNumber">
+                            Previous
+                        </a>
+                    </li>
+                }
+
+                <li class="page-item active">
+                    <span class="page-link" aria-current="page">
+                        @Model.Result.PageNumber of @Model.Result.TotalPages
+                    </span>
+                </li>
+
+                @if (Model.Result.HasNextPage)
+                {
+                    <li class="page-item">
+                        <a class="page-link"
+                           asp-page="/MessageLog"
+                           asp-route-pageNumber="@Model.Result.NextPageNumber">
+                            Next
+                        </a>
+                    </li>
+
+                    <li class="page-item">
+                        <a class="page-link"
+                           asp-page="/MessageLog"
+                           asp-route-pageNumber="@Model.Result.TotalPages">
+                            Last
+                        </a>
+                    </li>
+                }
+
+            </ul>
+        </nav>
+    </div>
+}

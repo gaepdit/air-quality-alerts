@@ -170,3 +170,9 @@ dt {
     position: relative;
     left: 0.5rem;
 }
+/* Message Log - expanded details button */
+.message-details-toggle[aria-expanded="true"] {
+    background-color: var(--bs-primary);
+    border-color: var(--bs-primary);
+    color: var(--bs-white);
+}
