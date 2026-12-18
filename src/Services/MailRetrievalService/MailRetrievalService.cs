@@ -98,9 +98,8 @@ public class MailRetrievalService(
                     message.Subject);
 
             // Mark message as read
-            message.IsRead = true;
             await graphClient.Users[_config.MailboxId].MailFolders["Inbox"].Messages[message.Id]
-                .PatchAsync(message, cancellationToken: token).ConfigureAwait(false);
+                .PatchAsync(new Message { IsRead = true }, cancellationToken: token).ConfigureAwait(false);
 
             return true;
         }
