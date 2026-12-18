@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.Graph;
 using Microsoft.Graph.Models;
+using Microsoft.Graph.Models.ODataErrors;
 using Microsoft.Graph.Users.Item.MailFolders.Item.Messages;
 using Microsoft.Kiota.Abstractions;
 using Services.MailProcessorService;
@@ -29,6 +30,7 @@ public class MailRetrievalService(
     : IMailRetrievalService
 {
     private readonly GraphMailConfig _config = graphMailOptions.Value;
+    private const string PreferHeader = "IdType=\"ImmutableId\", outlook.body-content-type=\"text\"";
 
     public async Task ReadAndQueueMessagesAsync(CancellationToken token)
     {
@@ -41,8 +43,9 @@ public class MailRetrievalService(
 
         try
         {
-            var messages = await graphClient.Users[_config.MailboxId].MailFolders["Inbox"]
-                .Messages.GetAsync(RequestConfiguration, token).ConfigureAwait(false);
+            // Retrieve messages from mailbox
+            var messages = await graphClient.Users[_config.MailboxId].MailFolders["Inbox"].Messages
+                .GetAsync(RequestConfiguration, token).ConfigureAwait(false);
 
             if (messages?.Value == null)
             {
@@ -54,7 +57,7 @@ public class MailRetrievalService(
             await repository.InsertAsync(RetrievalRecord.Success(messages.Value.Count, messages.OdataCount), token)
                 .ConfigureAwait(false);
 
-            // Iterate over pages and queue each message for processing
+            // Iterate over pages and process each message
             var pageIterator = PageIterator<Message, MessageCollectionResponse>
                 .CreatePageIterator(graphClient, messages, MessageCallback, PageRequestConfigurator);
 
@@ -62,27 +65,25 @@ public class MailRetrievalService(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Exception occurred while retrieving emails from MS Graph");
-            await repository.InsertAsync(RetrievalRecord.Error(ex.Message), token).ConfigureAwait(false);
-            await notification.SendAsync(ex).ConfigureAwait(false);
+            if (ex is ODataError { Error: not null } o)
+            {
+                logger.LogError(ex, "ODataError {Code} occurred while retrieving emails from MS Graph: {Message}",
+                    o.Error.Code, o.Error.Message);
+                await repository.InsertAsync(RetrievalRecord.Error($"{o.Error.Code}: {o.Error.Message}"), token)
+                    .ConfigureAwait(false);
+                await notification.SendAsync(o.Error.Code, o.Error.Message).ConfigureAwait(false);
+            }
+            else
+            {
+                logger.LogError(ex, "Exception occurred while retrieving emails from MS Graph");
+                await repository.InsertAsync(RetrievalRecord.Error(ex.Message), token).ConfigureAwait(false);
+                await notification.SendAsync(ex).ConfigureAwait(false);
+            }
         }
 
         return;
 
         // == Local functions ==
-
-        // TODO: Filter for unread messages (issue #22)
-        // Configure the MS Graph request
-        void RequestConfiguration(
-            RequestConfiguration<MessagesRequestBuilder.MessagesRequestBuilderGetQueryParameters> req)
-        {
-            var dateCutoff = DateTime.Now.AddMinutes(-((_config.EmailCheckFrequency ?? 10) * 2));
-            req.QueryParameters.Top = _config.PageSize;
-            req.QueryParameters.Count = true;
-            req.QueryParameters.Select = ["from", "subject", "body", "sentDateTime", "internetMessageId"];
-            req.QueryParameters.Filter = $"sentDateTime ge {dateCutoff:o}";
-            AddRequestHeader(req.Headers);
-        }
 
         // Queue each mail alert for processing
         async Task<bool> MessageCallback(Message? message)
@@ -96,19 +97,33 @@ public class MailRetrievalService(
                 logger.LogInformation("Queued {InternetMessageId}: {Subject}", message.InternetMessageId,
                     message.Subject);
 
-            // TODO: Mark the message as read (issue #22)
+            // Mark message as read
+            await graphClient.Users[_config.MailboxId].MailFolders["Inbox"].Messages[message.Id]
+                .PatchAsync(new Message { IsRead = true }, cancellationToken: token).ConfigureAwait(false);
 
             return true;
         }
 
-        // Configure subsequent MS Graph page requests (used to re-add the header to subsequent requests)
-        static RequestInformation PageRequestConfigurator(RequestInformation req)
+        // Configure the MS Graph request
+        void RequestConfiguration(
+            RequestConfiguration<MessagesRequestBuilder.MessagesRequestBuilderGetQueryParameters> req)
         {
-            AddRequestHeader(req.Headers);
-            return req;
+            req.Headers.Add("Prefer", PreferHeader);
+            req.QueryParameters.Top = _config.PageSize;
+            req.QueryParameters.Count = true;
+            req.QueryParameters.Select = ["from", "subject", "body", "sentDateTime", "isRead", "internetMessageId"];
+
+            // Filter for unread messages since the cutoff datetime
+            // (Cutoff datetime is based on email check frequency)
+            var cutoffDate = DateTime.Now.AddMinutes(-((_config.EmailCheckFrequency ?? 10) * 2));
+            req.QueryParameters.Filter = $"isRead eq false and sentDateTime ge {cutoffDate:o}";
         }
 
-        static void AddRequestHeader(RequestHeaders headers) =>
-            headers.Add("Prefer", "IdType=\"ImmutableId\", outlook.body-content-type=\"text\"");
+        // Configure subsequent MS Graph page requests (used to re-add the "Prefer" header to subsequent requests)
+        static RequestInformation PageRequestConfigurator(RequestInformation req)
+        {
+            req.Headers.Add("Prefer", PreferHeader);
+            return req;
+        }
     }
 }
