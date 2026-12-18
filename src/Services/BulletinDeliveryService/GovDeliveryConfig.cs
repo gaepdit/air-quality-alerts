@@ -1,6 +1,6 @@
 using JetBrains.Annotations;
 
-namespace Services.MessageDeliveryService;
+namespace Services.BulletinDeliveryService;
 
 [UsedImplicitly(ImplicitUseTargetFlags.Members)]
 public record GovDeliveryConfig

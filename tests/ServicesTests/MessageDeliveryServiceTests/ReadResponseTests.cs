@@ -1,6 +1,6 @@
 ﻿using AwesomeAssertions;
 using AwesomeAssertions.Execution;
-using Services.MessageDeliveryService;
+using Services.BulletinDeliveryService;
 
 namespace ServicesTests.MessageDeliveryServiceTests;
 
@@ -19,7 +19,7 @@ public class ReadResponseTests
                            """;
 
         // Act
-        var result = MessageDeliveryService.ReadResponse(xml);
+        var result = BulletinDeliveryService.ReadResponse(xml);
 
         // Assert
         using var scope = new AssertionScope();
@@ -43,7 +43,7 @@ public class ReadResponseTests
                            """;
 
         // Act
-        var result = MessageDeliveryService.ReadResponse(xml);
+        var result = BulletinDeliveryService.ReadResponse(xml);
 
         // Assert
         using var scope = new AssertionScope();
@@ -67,13 +67,13 @@ public class ReadResponseTests
                            """;
 
         // Act
-        var result = MessageDeliveryService.ReadResponse(xml);
+        var result = BulletinDeliveryService.ReadResponse(xml);
 
         // Assert
         using var scope = new AssertionScope();
         result.IsSuccessful.Should().BeFalse();
         result.BulletinId.Should().BeNull();
-        result.ErrorCode.Should().BeEmpty();
+        result.ErrorCode.Should().BeNull();
         result.ErrorMessages.Should().HaveCount(1);
         result.ErrorMessages[0].Should().Be("Unexpected response format returned by GovDelivery");
     }

@@ -1,18 +1,20 @@
 ﻿using JetBrains.Annotations;
+using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.CodeAnalysis;
 using System.Xml.Linq;
 
-namespace Services.MessageDeliveryService;
+namespace Services.BulletinDeliveryService;
 
 [UsedImplicitly(ImplicitUseTargetFlags.Members)]
-public record OutgoingMessage
+public record Bulletin
 {
+    public Guid AlertId { get; internal set; }
+    public Pollutant? Pollutant { get; init; }
     public string? Subject { get; init; }
     public string? Body { get; init; }
     public string[] Topics { get; init; } = [];
-    public bool AsDraft { get; init; }
-    public string? InternetMessageId { get; init; }
 
-    public string AsXmlString()
+    public string AsApiXmlString()
     {
         if (Body is null || Subject is null || Topics.Length == 0) return string.Empty;
 
@@ -36,4 +38,12 @@ public record OutgoingMessage
 
         return bulletin.ToString(SaveOptions.DisableFormatting);
     }
+}
+
+[SuppressMessage("ReSharper", "InconsistentNaming")]
+public enum Pollutant
+{
+    [Display(Name = "particulate matter")] PM,
+    [Display(Name = "ozone")] O3,
+    [Display(Name = "sulfur dioxide")] SO2,
 }

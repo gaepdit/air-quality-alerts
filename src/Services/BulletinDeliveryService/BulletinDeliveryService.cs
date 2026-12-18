@@ -2,28 +2,29 @@
 using System.Text;
 using System.Xml.Linq;
 
-namespace Services.MessageDeliveryService;
+namespace Services.BulletinDeliveryService;
 
-public interface IMessageDeliveryService
+public interface IBulletinDeliveryService
 {
-    Task<MessageDeliveryResult> DeliverMessageAsync(OutgoingMessage message, CancellationToken token);
+    Task<BulletinDeliveryResult> DeliverBulletinAsync(Bulletin bulletin, bool asDraft, CancellationToken token);
 }
 
-public class MessageDeliveryService(IHttpClientFactory http, ILogger<MessageDeliveryService> logger)
-    : IMessageDeliveryService
+public class BulletinDeliveryService(IHttpClientFactory http, ILogger<BulletinDeliveryService> logger)
+    : IBulletinDeliveryService
 {
-    public const string MessageDeliveryHttpClient = nameof(MessageDeliveryHttpClient);
+    public const string BulletinDeliveryHttpClient = nameof(BulletinDeliveryHttpClient);
     private const string SendEndpoint = "bulletins/send_now";
     private const string DraftEndpoint = "bulletins.xml";
 
-    public async Task<MessageDeliveryResult> DeliverMessageAsync(OutgoingMessage message, CancellationToken token)
+    public async Task<BulletinDeliveryResult> DeliverBulletinAsync(Bulletin bulletin, bool asDraft,
+        CancellationToken token)
     {
-        var xmlString = message.AsXmlString();
+        var xmlString = bulletin.AsApiXmlString();
         if (string.IsNullOrWhiteSpace(xmlString))
-            return MessageDeliveryResult.Error("", "Invalid outgoing message format");
+            return BulletinDeliveryResult.Error("Invalid bulletin format");
 
-        var client = http.CreateClient(MessageDeliveryHttpClient);
-        var endpoint = message.AsDraft ? DraftEndpoint : SendEndpoint;
+        var client = http.CreateClient(BulletinDeliveryHttpClient);
+        var endpoint = asDraft ? DraftEndpoint : SendEndpoint;
         var content = new StringContent(xmlString, Encoding.UTF8, "text/xml");
 
         using var response = await client.PostAsync(endpoint, content, token).ConfigureAwait(false);
@@ -36,12 +37,12 @@ public class MessageDeliveryService(IHttpClientFactory http, ILogger<MessageDeli
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "GovDelivery exception for message {Id}.", message.InternetMessageId);
-            return MessageDeliveryResult.Error(ex.Message, ex.GetType().Name);
+            logger.LogError(ex, "GovDelivery exception for alert {AlertId}.", bulletin.AlertId);
+            return BulletinDeliveryResult.Error(ex.GetType().Name, ex.Message);
         }
     }
 
-    internal static MessageDeliveryResult ReadResponse(string content)
+    internal static BulletinDeliveryResult ReadResponse(string content)
     {
         var xml = XElement.Parse(content);
 
@@ -51,18 +52,18 @@ public class MessageDeliveryService(IHttpClientFactory http, ILogger<MessageDeli
             {
                 // Return Bulletin ID
                 var id = (int)xml.Elements("to-param").Single();
-                return MessageDeliveryResult.Success(id);
+                return BulletinDeliveryResult.Success(id);
             }
             case "errors":
             {
                 // Return error
                 var errorCode = (string?)xml.Elements("code").FirstOrDefault() ?? string.Empty;
                 var errorMessages = xml.Elements("error").Select(el => (string)el);
-                return MessageDeliveryResult.Error(errorCode, errorMessages);
+                return BulletinDeliveryResult.Error(errorCode, errorMessages);
             }
             default:
                 // Unexpected response format
-                return MessageDeliveryResult.Error("", "Unexpected response format returned by GovDelivery");
+                return BulletinDeliveryResult.Error("Unexpected response format returned by GovDelivery");
         }
     }
 }

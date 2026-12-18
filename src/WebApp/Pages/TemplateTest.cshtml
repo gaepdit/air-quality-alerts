@@ -9,27 +9,31 @@
 <form method="post">
 
     <div class="mb-3">
-        <label asp-for="EmailContent" class="form-label">Sample Input</label>
-        <textarea asp-for="EmailContent" class="form-control" rows="5" placeholder="Paste sample email here..."></textarea>
-        <span asp-validation-for="EmailContent" class="invalid-feedback"></span>
+        <label asp-for="AlertContent" class="form-label">Sample Alert</label>
+        <input asp-for="AlertContent" class="form-control" placeholder="Paste sample alert here..." aria-describedby="example-alert"></input>
+        <span asp-validation-for="AlertContent" class="invalid-feedback"></span>
     </div>
 
     <div>
         <button type="submit" class="btn btn-primary me-2">Test Email Parser</button>
         <a asp-page="/TemplateTest" class="btn btn-secondary">Clear</a>
     </div>
+    <div id="example-alert" class="form-text">
+        Example alert:<br>
+        <span class="text-info-emphasis">Applying Actions on reading: Warner Robins:PMHR:001h at 12/16/2026 18:00:00 with value 45.8090545</span>
+    </div>
 
     @if (Model.ParsedResult != null)
     {
-        <div class="mt-4">
-            <h2 asp-for="ParsedResult" class="form-label">Sample Output</h2>
+        <div class="mt-5">
+            <h2 asp-for="ParsedResult" class="form-label">Generated Bulletin</h2>
 
             <dl class="row">
                 <dt class="col-sm-3 col-lg-2">Subject</dt>
                 <dd class="col-sm-9 col-lg-10">@Model.ParsedResult.Subject</dd>
                 <dt class="col-sm-3 col-lg-2 mb-2 mb-sm-0">Topics</dt>
                 <dd class="col-sm-9 col-lg-10">@Html.DisplayFor(_ => Model.ParsedResult.Topics, "TopicLabels")</dd>
-                <dt class="mb-2">Message</dt>
+                <dt class="mb-2">Body</dt>
                 <dd>
                     <div class="p-3 border rounded-1 bg-light-subtle">
                         <div class="preserve-whitespace">@Model.ParsedResult.Body</div>

@@ -8,8 +8,8 @@ using Microsoft.Graph.Users.Item.MailFolders.Item.Messages;
 using Microsoft.Kiota.Abstractions;
 using Services.MailProcessorService;
 using Services.NotificationService;
+using Services.Queue;
 using Services.Repositories.MailRetrieval;
-using Services.TaskQueue;
 
 namespace Services.MailRetrievalService;
 
@@ -46,12 +46,12 @@ public class MailRetrievalService(
 
             if (messages?.Value == null)
             {
-                await repository.SaveAttemptAsync(RetrievalRecord.Error("Null response received"), token)
+                await repository.InsertAsync(RetrievalRecord.Error("Null response received"), token)
                     .ConfigureAwait(false);
                 return;
             }
 
-            await repository.SaveAttemptAsync(RetrievalRecord.Success(messages.Value.Count, messages.OdataCount), token)
+            await repository.InsertAsync(RetrievalRecord.Success(messages.Value.Count, messages.OdataCount), token)
                 .ConfigureAwait(false);
 
             // Iterate over pages and queue each message for processing
@@ -63,7 +63,7 @@ public class MailRetrievalService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Exception occurred while retrieving emails from MS Graph");
-            await repository.SaveAttemptAsync(RetrievalRecord.Error(ex.Message), token).ConfigureAwait(false);
+            await repository.InsertAsync(RetrievalRecord.Error(ex.Message), token).ConfigureAwait(false);
             await notification.SendAsync(ex).ConfigureAwait(false);
         }
 
@@ -95,6 +95,8 @@ public class MailRetrievalService(
             if (logger.IsEnabled(LogLevel.Information))
                 logger.LogInformation("Queued {InternetMessageId}: {Subject}", message.InternetMessageId,
                     message.Subject);
+
+            // TODO: Mark the message as read (issue #22)
 
             return true;
         }
