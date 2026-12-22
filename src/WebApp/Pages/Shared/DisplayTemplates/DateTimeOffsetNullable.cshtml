@@ -1,0 +1,10 @@
+﻿@using System.Globalization
+@model DateTimeOffset?
+@if (Model is null)
+{
+    <span class="text-body-secondary fw-lighter">[N/A]</span>
+}
+else
+{
+    @Model.Value.LocalDateTime.ToString("M/d/yyyy h:mm\u00a0tt", CultureInfo.InvariantCulture)
+}

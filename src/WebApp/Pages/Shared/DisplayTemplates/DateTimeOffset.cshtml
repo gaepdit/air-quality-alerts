@@ -1,0 +1,3 @@
+﻿@using System.Globalization
+@model DateTimeOffset
+@Model.LocalDateTime.ToString("M/d/yyyy h:mm\u00a0tt", CultureInfo.InvariantCulture)
