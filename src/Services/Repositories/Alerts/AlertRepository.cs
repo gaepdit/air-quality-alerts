@@ -16,11 +16,7 @@ public interface IAlertRepository
     Task<AlertMessageRecord?> FindAsync(Expression<Func<AlertMessageRecord, bool>> predicate,
         CancellationToken token = default);
 
-    Task<PaginatedResult<AlertMessageRecord>> ListAsync(PaginatedRequest paging, CancellationToken token = default)
-    {
-        return Task.FromResult(
-        new PaginatedResult<AlertMessageRecord>([], 0, paging));
-    }
+    Task<PaginatedResult<AlertMessageRecord>> ListAsync(PaginatedRequest paging, CancellationToken token = default);
 
     Task<int> CountAllAsync(CancellationToken token = default);
 }
@@ -29,6 +25,7 @@ public class AlertRepository : IAlertRepository
 {
     // TODO: Remove temporary mock data once database integration is complete.
     private readonly List<AlertMessageRecord> _records = CreateSampleRecords();
+
     public Task InsertAsync(AlertMessageRecord entity, CancellationToken token = default)
     {
         return Task.CompletedTask;
@@ -45,26 +42,27 @@ public class AlertRepository : IAlertRepository
         return Task.FromResult<AlertMessageRecord?>(null);
     }
 
-    public Task<PaginatedResult<AlertMessageRecord>> ListAsync(PaginatedRequest paging,
+    public async Task<PaginatedResult<AlertMessageRecord>> ListAsync(PaginatedRequest paging,
         CancellationToken token = default)
     {
         // TODO: Replace mock data retrieval with database retrieval,
-        // including reverse chronological sorting and pagination.
-        //return Task.FromResult(new PaginatedResult<AlertMessageRecord>([], 0, paging));
+        //  including reverse chronological sorting and pagination.
 
         var records = _records
-                      .OrderByDescending(x => x.AlertMessage.SentDateTime)
-                      .ThenByDescending(x => x.Id)
-                      .Skip(paging.Skip)
-                      .Take(paging.Take)
-                      .ToList();
+            .OrderByDescending(x => x.AlertMessage.SentDateTime)
+            .ThenByDescending(x => x.Id)
+            .Skip(paging.Skip)
+            .Take(paging.Take)
+            .ToList();
 
-        return Task.FromResult(new PaginatedResult<AlertMessageRecord>(records, _records.Count, paging));
+        var totalCount = await CountAllAsync(token).ConfigureAwait(false);
+
+        return new PaginatedResult<AlertMessageRecord>(records, totalCount, paging);
     }
 
     public Task<int> CountAllAsync(CancellationToken token = default)
     {
-        return Task.FromResult(0);
+        return Task.FromResult(_records.Count);
     }
 
     // TODO: Remove this temporary method once database integration is complete.
@@ -82,10 +80,10 @@ public class AlertRepository : IAlertRepository
             "Atlanta",
             "Augusta",
             "Savannah",
-            "Athens"
+            "Athens",
         ];
 
-        for (int i = 1; i <= 50; i++)
+        for (var i = 1; i <= 50; i++)
         {
             var location = locations[(i - 1) % locations.Length];
 
@@ -105,27 +103,11 @@ public class AlertRepository : IAlertRepository
             var message = new Message
             {
                 Id = Guid.NewGuid().ToString(),
-
-                InternetMessageId =
-                    $"<sample-alert-{i}@example.com>",
-
+                InternetMessageId = $"<sample-alert-{i}@example.com>",
                 Subject = subject,
-
                 SentDateTime = sentDate,
-
-                From = new Recipient
-                {
-                    EmailAddress = new EmailAddress
-                    {
-                        Address = "monitor@example.com"
-                    }
-                },
-
-                Body = new ItemBody
-                {
-                    ContentType = BodyType.Text,
-                    Content = alertContent
-                }
+                From = new Recipient { EmailAddress = new EmailAddress { Address = "monitor@example.com" } },
+                Body = new ItemBody { ContentType = BodyType.Text, Content = alertContent },
             };
 
             var alertMessage = new AlertMessage(message);
@@ -135,9 +117,7 @@ public class AlertRepository : IAlertRepository
             // Scenario 1: Invalid email.
             if (i % 5 == 0)
             {
-                record.Invalidate(
-                    "Unable to identify a valid alert in the email.");
-
+                record.Invalidate("Unable to identify a valid alert in the email.");
                 records.Add(record);
                 continue;
             }
@@ -155,7 +135,6 @@ public class AlertRepository : IAlertRepository
             var bulletin = new Bulletin
             {
                 Pollutant = Pollutant.O3,
-
                 Subject = $"Air Quality Monitor Alert - {location}",
 
                 Body = $"""
@@ -172,18 +151,14 @@ public class AlertRepository : IAlertRepository
                 Topics = ["Topic1", "Topic2"]
             };
 
-            var alert = new AlertRecord(
-                alertContent,
-                bulletin,
-                asDraft);
+            var alert = new AlertRecord(alertContent, bulletin, asDraft);
 
             record.Alerts.Add(alert);
 
             // Scenario 4: Multiple alerts in one email.
             if (i % 4 == 0)
             {
-                var secondLocation =
-                    locations[i % locations.Length];
+                var secondLocation = locations[i % locations.Length];
 
                 var secondAlertContent =
                     $"Applying Actions on reading: " +
@@ -194,9 +169,7 @@ public class AlertRepository : IAlertRepository
                 var secondBulletin = new Bulletin
                 {
                     Pollutant = Pollutant.O3,
-
-                    Subject =
-                        $"Air Quality Monitor Alert - {secondLocation}",
+                    Subject = $"Air Quality Monitor Alert - {secondLocation}",
 
                     Body = $"""
                             Location: {secondLocation}
@@ -212,21 +185,14 @@ public class AlertRepository : IAlertRepository
                     Topics = ["Topic1", "Topic2"]
                 };
 
-                record.Alerts.Add(
-                    new AlertRecord(
-                        secondAlertContent,
-                        secondBulletin,
-                        asDraft));
+                record.Alerts.Add(new AlertRecord(secondAlertContent, secondBulletin, asDraft));
             }
 
             // Scenario 5: Invalid individual alert.
             if (i % 6 == 0)
             {
                 record.Alerts.Add(
-                    new AlertRecord(
-                        "Invalid alert content - missing monitor information.",
-                        null,
-                        asDraft));
+                    new AlertRecord("Invalid alert content - missing monitor information.", null, asDraft));
             }
 
             records.Add(record);
