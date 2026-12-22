@@ -19,6 +19,8 @@
 }
 else
 {
+    <partial name="Shared/_Pagination" model="Model.Result"/>
+    
     <div class="table-responsive">
         <table class="table table-striped table-hover align-middle">
             <thead>
@@ -356,63 +358,5 @@ else
         </table>
     </div>
 
-    <div class="d-flex justify-content-between
-        align-items-center flex-wrap gap-2 mt-3">
-
-        <div class="text-body-secondary">
-            Showing @Model.Result.FirstItemIndex
-            - @Model.Result.LastItemIndex
-            of @Model.Result.TotalCount records
-        </div>
-
-        <nav aria-label="Message log pagination">
-            <ul class="pagination mb-0">
-
-                @if (Model.Result.HasPreviousPage)
-                {
-                    <li class="page-item">
-                        <a class="page-link"
-                           asp-page="/MessageLog"
-                           asp-route-pageNumber="1">
-                            First
-                        </a>
-                    </li>
-
-                    <li class="page-item">
-                        <a class="page-link"
-                           asp-page="/MessageLog"
-                           asp-route-pageNumber="@Model.Result.PreviousPageNumber">
-                            Previous
-                        </a>
-                    </li>
-                }
-
-                <li class="page-item active">
-                    <span class="page-link" aria-current="page">
-                        @Model.Result.PageNumber of @Model.Result.TotalPages
-                    </span>
-                </li>
-
-                @if (Model.Result.HasNextPage)
-                {
-                    <li class="page-item">
-                        <a class="page-link"
-                           asp-page="/MessageLog"
-                           asp-route-pageNumber="@Model.Result.NextPageNumber">
-                            Next
-                        </a>
-                    </li>
-
-                    <li class="page-item">
-                        <a class="page-link"
-                           asp-page="/MessageLog"
-                           asp-route-pageNumber="@Model.Result.TotalPages">
-                            Last
-                        </a>
-                    </li>
-                }
-
-            </ul>
-        </nav>
-    </div>
+    <partial name="Shared/_Pagination" model="Model.Result"/>
 }
