@@ -12,7 +12,7 @@ builder.ConfigureAuthentication();
 builder.Services.AddAuthorization();
 
 // Register services
-builder.Services.RegisterServices();
+builder.RegisterServices();
 
 // Configure the UI
 builder.Services.AddRazorPages();
