@@ -1,0 +1,41 @@
+﻿@model Services.Repositories.Pagination.IPaginatedResult
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 my-3">
+    <div class="text-secondary-emphasis">
+        Showing @Model.FirstItemIndex.ToString("N0")
+        – @Model.LastItemIndex.ToString("N0")
+        of @Model.TotalCount.ToString("N0") records
+    </div>
+
+    <nav aria-label="Message log pagination">
+        <ul class="pagination mb-0">
+            @if (Model.HasPreviousPage)
+            {
+                <li class="page-item">
+                    <a class="page-link" asp-route-pageNumber="1">First</a>
+                </li>
+
+                <li class="page-item">
+                    <a class="page-link" asp-route-pageNumber="@Model.PreviousPageNumber">Previous</a>
+                </li>
+            }
+
+            <li class="page-item active">
+                <span class="page-link" aria-current="page">
+                    @Model.PageNumber.ToString("N0") of @Model.TotalPages.ToString("N0")
+                </span>
+            </li>
+
+            @if (Model.HasNextPage)
+            {
+                <li class="page-item">
+                    <a class="page-link" asp-route-pageNumber="@Model.NextPageNumber">Next</a>
+                </li>
+
+                <li class="page-item">
+                    <a class="page-link" asp-route-pageNumber="@Model.TotalPages">Last</a>
+                </li>
+            }
+        </ul>
+    </nav>
+</div>

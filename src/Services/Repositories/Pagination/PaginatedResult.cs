@@ -2,7 +2,21 @@
 
 namespace Services.Repositories.Pagination;
 
-public class PaginatedResult<T>(IEnumerable<T> items, int totalCount, PaginatedRequest paging)
+public interface IPaginatedResult
+{
+    public int TotalCount { get; }
+    public int PageSize { get; }
+    public int PageNumber { get; }
+    public int TotalPages { get; }
+    public int FirstItemIndex { get; }
+    public int LastItemIndex { get; }
+    public bool HasPreviousPage { get; }
+    public int PreviousPageNumber { get; }
+    public bool HasNextPage { get; }
+    public int NextPageNumber { get; }
+}
+
+public class PaginatedResult<T>(IEnumerable<T> items, int totalCount, PaginatedRequest paging) : IPaginatedResult
     where T : class
 {
     public IList<T> Items { get; } = (List<T>)[.. items];
