@@ -12,27 +12,20 @@ public class MessageLogModel : PageModel
     [BindProperty(SupportsGet = true)]
     public int PageNumber { get; set; } = 1;
 
-    public PaginatedResult<AlertMessageRecord> Result { get; private set; }
-        = new([], 0, new PaginatedRequest(1, PageSize));
+    public PaginatedResult<AlertMessageRecord> Result { get; private set; } = null!;
 
     public async Task<IActionResult> OnGetAsync(
         [FromServices] IAlertRepository repository,
         CancellationToken token)
     {
-        PageNumber = Math.Clamp(
-            PageNumber, 1, int.MaxValue / PageSize);
+        var pageNumber = Math.Clamp(PageNumber, 1, int.MaxValue / PageSize);
+        if (pageNumber != PageNumber) return RedirectToPage(new { pageNumber });
 
         var paging = new PaginatedRequest(PageNumber, PageSize);
-
         Result = await repository.ListAsync(paging, token);
 
-        if (PageNumber > Math.Max(1, Result.TotalPages))
-        {
-            return RedirectToPage(new
-            {
-                pageNumber = Math.Max(1, Result.TotalPages)
-            });
-        }
+        pageNumber = Math.Max(1, Result.TotalPages);
+        if (pageNumber < PageNumber) return RedirectToPage(new { pageNumber });
 
         return Page();
     }
