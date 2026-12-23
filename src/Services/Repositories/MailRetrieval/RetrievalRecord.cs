@@ -4,6 +4,7 @@ public record RetrievalRecord
 {
     private RetrievalRecord() { }
 
+    public Guid Id { get; init; }
     public DateTimeOffset AttemptedAt { get; init; }
     public bool IsSuccess { get; init; }
     public int? CurrentCount { get; init; }
@@ -12,6 +13,7 @@ public record RetrievalRecord
 
     public static RetrievalRecord Success(int currentCount, long? totalCount) => new()
     {
+        Id = Guid.NewGuid(),
         IsSuccess = true,
         CurrentCount = currentCount,
         TotalCount = totalCount,
@@ -20,6 +22,7 @@ public record RetrievalRecord
 
     public static RetrievalRecord Error(string errorMessage) => new()
     {
+        Id = Guid.NewGuid(),
         IsSuccess = false,
         ErrorMessage = errorMessage,
         AttemptedAt = DateTimeOffset.Now,
