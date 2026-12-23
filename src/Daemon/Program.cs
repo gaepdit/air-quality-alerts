@@ -36,6 +36,7 @@ builder.Services
     .AddSingleton<IAlertManager, AlertManager>();
 
 // Register DB/repositories
+builder.AddDatabase();
 builder.AddRepositories();
 
 // Build and run

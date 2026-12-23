@@ -1,4 +1,6 @@
-﻿namespace Services.Repositories.MailRetrieval;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace Services.Repositories.MailRetrieval;
 
 public record RetrievalRecord
 {
@@ -9,6 +11,8 @@ public record RetrievalRecord
     public bool IsSuccess { get; init; }
     public int? CurrentCount { get; init; }
     public long? TotalCount { get; init; }
+
+    [MaxLength(4000)]
     public string? ErrorMessage { get; init; }
 
     public static RetrievalRecord Success(int currentCount, long? totalCount) => new()

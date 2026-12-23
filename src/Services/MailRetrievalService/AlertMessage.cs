@@ -6,6 +6,9 @@ namespace Services.MailRetrievalService;
 [UsedImplicitly(ImplicitUseTargetFlags.Members)]
 public record AlertMessage
 {
+    [UsedImplicitly] // Used by ORM.
+    private AlertMessage() { }
+
     public AlertMessage(Message message)
     {
         From = message.From?.EmailAddress?.Address;

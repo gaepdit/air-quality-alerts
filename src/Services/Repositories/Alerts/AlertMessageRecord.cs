@@ -1,10 +1,15 @@
-﻿using Services.MailRetrievalService;
+﻿using JetBrains.Annotations;
+using Services.MailRetrievalService;
 using Services.Utilities;
+using System.ComponentModel.DataAnnotations;
 
 namespace Services.Repositories.Alerts;
 
-public record AlertMessageRecord
+public class AlertMessageRecord
 {
+    [UsedImplicitly] // Used by ORM.
+    private AlertMessageRecord() { }
+
     // ReSharper disable once ConvertToPrimaryConstructor
     public AlertMessageRecord(AlertMessage alertMessage)
     {
@@ -16,9 +21,14 @@ public record AlertMessageRecord
 
     public Guid Id { get; init; }
     public bool Processed { get; private set; }
-    public string InternetMessageId { get; init; }
-    public AlertMessage AlertMessage { get; init; }
+
+    [MaxLength(400)]
+    public string InternetMessageId { get; init; } = null!;
+
+    public AlertMessage AlertMessage { get; init; } = null!;
     public bool? IsValid { get; private set; }
+
+    [MaxLength(4000)]
     public string? InvalidReason { get; private set; }
 
     // Alerts in message

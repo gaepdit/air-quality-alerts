@@ -1,11 +1,8 @@
-﻿using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Services.Repositories.Alerts;
+﻿using Services.Repositories.Alerts;
 using Services.Repositories.DevRepositories;
 using Services.Repositories.MailRetrieval;
 
-namespace Services.Repositories;
+namespace Daemon.AppConfig;
 
 public static class RepositoryConfig
 {
@@ -18,7 +15,7 @@ public static class RepositoryConfig
             return;
         }
 
-        builder.Services.AddScoped<IAlertRepository, AlertRepository>();
-        builder.Services.AddScoped<IRetrievalRepository, RetrievalRepository>();
+        builder.Services.AddSingleton<IAlertRepository, AlertRepository>();
+        builder.Services.AddSingleton<IRetrievalRepository, RetrievalRepository>();
     }
 }

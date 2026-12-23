@@ -16,6 +16,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddScoped<IMailParserService, MailParserService>();
 
 // Register DB/repositories
+builder.AddDatabase();
 builder.AddRepositories();
 
 // Configure the UI
