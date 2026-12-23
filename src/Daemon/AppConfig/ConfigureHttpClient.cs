@@ -9,7 +9,7 @@ namespace Daemon.AppConfig;
 
 public static class HttpClientConfiguration
 {
-    public static void ConfigureHttpClient(this IServiceCollection services)
+    public static IServiceCollection AddNamedHttpClient(this IServiceCollection services)
     {
         services.AddHttpClient(nameof(BulletinDeliveryService.BulletinDeliveryHttpClient), (serviceProvider, client) =>
             {
@@ -26,5 +26,7 @@ public static class HttpClientConfiguration
                 options.Retry.BackoffType = DelayBackoffType.Exponential;
                 options.Retry.MaxRetryAttempts = 3;
             });
+
+        return services;
     }
 }

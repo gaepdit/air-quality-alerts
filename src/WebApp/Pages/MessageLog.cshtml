@@ -41,8 +41,8 @@ else
                 var invalidCount = record.Alerts.Count(a => !a.IsValid);
 
                 <tr>
-                    <td>@Html.DisplayFor(_ => record.AlertMessage.SentDateTime)</td>
-                    <td>@Html.DisplayFor(_ => record.AlertMessage.RetrievedAt)</td>
+                    <td>@Html.DisplayFor(_ => record.SentAt)</td>
+                    <td>@Html.DisplayFor(_ => record.RetrievedAt)</td>
                     <td>@record.AlertMessage.Subject</td>
                     <td>
                         @if (!record.Processed)
@@ -114,10 +114,7 @@ else
 
                                     <dt class="col-sm-3">Sent Date</dt>
                                     <dd class="col-sm-9">@Html.DisplayFor(_ => record.AlertMessage.SentDateTime)</dd>
-
-                                    <dt class="col-sm-3">Retrieved At</dt>
-                                    <dd class="col-sm-9">@Html.DisplayFor(_ => record.AlertMessage.RetrievedAt)</dd>
-
+                                    
                                     <dt class="col-sm-3">Processed</dt>
                                     <dd class="col-sm-9">@(record.Processed ? "Yes" : "No")</dd>
 
@@ -195,13 +192,13 @@ else
                                             @if (!string.IsNullOrWhiteSpace(alert.ErrorCode))
                                             {
                                                 <dt class="col-sm-3">Error Code</dt>
-                                                <dd class="col-sm-9 text-danger">@alert.ErrorCode</dd>
+                                                <dd class="col-sm-9">@alert.ErrorCode</dd>
                                             }
 
                                             @if (alert.ErrorMessages is { Count: > 0 })
                                             {
                                                 <dt class="col-sm-3">Error Messages</dt>
-                                                <dd class="col-sm-9 text-danger">
+                                                <dd class="col-sm-9">
                                                     <ul class="mb-0">
                                                         @foreach (var error in alert.ErrorMessages)
                                                         {

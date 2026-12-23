@@ -1,10 +1,15 @@
-﻿using Services.BulletinDeliveryService;
+﻿using JetBrains.Annotations;
+using Services.BulletinDeliveryService;
 using Services.Utilities;
+using System.ComponentModel.DataAnnotations;
 
 namespace Services.Repositories.Alerts;
 
 public record AlertRecord
 {
+    [UsedImplicitly] // Used by ORM.
+    private AlertRecord() { }
+
     public AlertRecord(string alert, Bulletin? bulletin, bool asDraft)
     {
         Id = Guid.NewGuid();
@@ -19,15 +24,18 @@ public record AlertRecord
     }
 
     public Guid Id { get; private init; }
-    public string Alert { get; private init; }
+    public string Alert { get; private init; } = null!;
     public bool IsValid { get; private init; }
     public bool AsDraft { get; private init; }
 
     // Bulletin
-    public Bulletin? Bulletin { get; set; }
-    public int? BulletinId { get; private set; } // Add Unique index
+    public Bulletin? Bulletin { get; private init; }
+    public int? BulletinId { get; private set; }
     public bool? IsDeliverySuccessful { get; private set; }
+
+    [MaxLength(400)]
     public string? ErrorCode { get; private set; }
+
     public List<string>? ErrorMessages { get; private set; }
 
     // Auditing
