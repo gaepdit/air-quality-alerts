@@ -13,6 +13,4 @@ public interface IAlertRepository
         CancellationToken token = default);
 
     Task<PaginatedResult<AlertMessageRecord>> ListAsync(PaginatedRequest paging, CancellationToken token = default);
-
-    Task<int> CountAllAsync(CancellationToken token = default);
 }

@@ -1,19 +1,37 @@
-﻿using Services.Repositories.Pagination;
+﻿using Microsoft.EntityFrameworkCore;
+using Services.Repositories.Context;
+using Services.Repositories.Pagination;
 
 namespace Services.Repositories.MailRetrieval;
 
 // Retrieval attempts table
 
-public class RetrievalRepository : IRetrievalRepository
+public class RetrievalRepository(IDbContextFactory<AppDbContext> contextFactory) : IRetrievalRepository
 {
-    public Task InsertAsync(RetrievalRecord record, CancellationToken token = default)
+    public async Task InsertAsync(RetrievalRecord record, CancellationToken token = default)
     {
-        return Task.CompletedTask;
+        var context = await contextFactory.CreateDbContextAsync(token).ConfigureAwait(false);
+        await using var contextAsyncDisposable = context.ConfigureAwait(false);
+
+        await context.RetrievalRecords.AddAsync(record, token).ConfigureAwait(false);
+        await context.SaveChangesAsync(token).ConfigureAwait(false);
     }
 
-    public Task<PaginatedResult<RetrievalRecord>> ListAsync(PaginatedRequest paging,
+    public async Task<PaginatedResult<RetrievalRecord>> ListAsync(PaginatedRequest paging,
         CancellationToken token = default)
     {
-        return Task.FromResult(new PaginatedResult<RetrievalRecord>([], 0, new PaginatedRequest(1, 1)));
+        var context = await contextFactory.CreateDbContextAsync(token).ConfigureAwait(false);
+        await using var contextAsyncDisposable = context.ConfigureAwait(false);
+
+        var list = await context.RetrievalRecords.AsNoTracking()
+            .OrderByDescending(e => e.AttemptedAt)
+            .ThenByDescending(e => e.Id)
+            .Skip(paging.Skip)
+            .Take(paging.Take)
+            .ToListAsync(cancellationToken: token).ConfigureAwait(false);
+
+        var totalCount = await context.RetrievalRecords.CountAsync(token).ConfigureAwait(false);
+
+        return new PaginatedResult<RetrievalRecord>(list, totalCount, paging);
     }
 }

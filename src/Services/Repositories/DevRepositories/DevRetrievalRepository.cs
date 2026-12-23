@@ -3,7 +3,7 @@ using Services.Repositories.Pagination;
 
 namespace Services.Repositories.DevRepositories;
 
-// Retrieval attempts table
+// Retrieval attempts
 
 public class DevRetrievalRepository : IRetrievalRepository
 {
@@ -19,8 +19,8 @@ public class DevRetrievalRepository : IRetrievalRepository
         CancellationToken token = default)
     {
         var records = _records
-            .OrderByDescending(x => x.AttemptedAt)
-            .ThenByDescending(x => x.Id)
+            .OrderByDescending(e => e.AttemptedAt)
+            .ThenByDescending(e => e.Id)
             .Skip(paging.Skip)
             .Take(paging.Take)
             .ToList();

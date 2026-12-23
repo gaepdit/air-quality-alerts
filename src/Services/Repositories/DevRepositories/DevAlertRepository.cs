@@ -7,7 +7,7 @@ using System.Linq.Expressions;
 
 namespace Services.Repositories.DevRepositories;
 
-// Alert Messages and Alerts tables
+// Alert Messages
 
 public class DevAlertRepository : IAlertRepository
 {
@@ -44,11 +44,6 @@ public class DevAlertRepository : IAlertRepository
             .ToList();
 
         return Task.FromResult(new PaginatedResult<AlertMessageRecord>(records, _records.Count, paging));
-    }
-
-    public Task<int> CountAllAsync(CancellationToken token = default)
-    {
-        return Task.FromResult(_records.Count);
     }
 
     // Generates sample email records for Message Log UI testing.
