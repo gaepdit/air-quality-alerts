@@ -1,9 +1,10 @@
+using Services.MailParserService;
+using Services.Repositories;
 using WebApp.AppConfig;
-using WebApp.Platform;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Configure basic settings
+// Configure application
 builder.LoadAppSettings().AddHttpSecurity();
 builder.Services.AddDataProtection();
 
@@ -11,8 +12,11 @@ builder.Services.AddDataProtection();
 builder.ConfigureAuthentication();
 builder.Services.AddAuthorization();
 
-// Register services
-builder.RegisterServices();
+// Register AQA services
+builder.Services.AddScoped<IMailParserService, MailParserService>();
+
+// Register DB/repositories
+builder.AddRepositories();
 
 // Configure the UI
 builder.Services.AddRazorPages();
@@ -21,7 +25,7 @@ builder.AddWebOptimizer();
 // Build the application
 var app = builder.Build();
 
-// Configure error handling.
+// Configure error handling
 if (app.Environment.IsDevelopment()) app.UseDeveloperExceptionPage(); // Development
 else app.UseExceptionHandler("/Error"); // Production or Staging
 
@@ -37,4 +41,5 @@ app
 
 app.MapRazorPages();
 
+// Make it so
 await app.RunAsync();

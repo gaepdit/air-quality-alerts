@@ -9,7 +9,7 @@ namespace Services.Repositories;
 
 public static class RepositoryConfig
 {
-    public static void ConfigureRepositories(this IHostApplicationBuilder builder)
+    public static void AddRepositories(this IHostApplicationBuilder builder)
     {
         if (builder.Configuration.GetValue<bool>("DevMode"))
         {
