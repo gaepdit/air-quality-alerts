@@ -37,7 +37,7 @@ public class DevAlertRepository : IAlertRepository
         CancellationToken token = default)
     {
         var records = _records
-            .OrderByDescending(e => e.AlertMessage.SentDateTime)
+            .OrderByDescending(e => e.SentAt)
             .ThenByDescending(e => e.Id)
             .Skip(paging.Skip)
             .Take(paging.Take)

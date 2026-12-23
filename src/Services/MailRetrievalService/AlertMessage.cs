@@ -17,7 +17,6 @@ public record AlertMessage
         SentDateTime = message.SentDateTime;
         InternetMessageId = message.InternetMessageId;
         OutlookImmutableId = message.Id;
-        RetrievedAt = DateTimeOffset.Now;
         AsDraft = message.Subject?.StartsWith("TEST") ?? true;
     }
 
@@ -27,6 +26,5 @@ public record AlertMessage
     public DateTimeOffset? SentDateTime { get; private init; }
     public string? InternetMessageId { get; private init; }
     public string? OutlookImmutableId { get; private init; }
-    public DateTimeOffset RetrievedAt { get; }
     public bool AsDraft { get; private init; }
 }

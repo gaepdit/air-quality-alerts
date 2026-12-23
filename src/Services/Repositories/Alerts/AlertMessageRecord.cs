@@ -14,12 +14,16 @@ public class AlertMessageRecord
     public AlertMessageRecord(AlertMessage alertMessage)
     {
         Id = Guid.NewGuid();
+        RetrievedAt = DateTimeOffset.Now;
+        SentAt = alertMessage.SentDateTime;
         InternetMessageId = Guard.NotNullOrWhiteSpace(alertMessage.InternetMessageId);
         AlertMessage = alertMessage;
         RecordCreatedAt = DateTimeOffset.Now;
     }
 
     public Guid Id { get; init; }
+    public DateTimeOffset RetrievedAt { get; private init; }
+    public DateTimeOffset? SentAt { get; private init; }
     public bool Processed { get; private set; }
 
     [MaxLength(400)]
